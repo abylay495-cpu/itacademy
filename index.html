@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Academy</title>
+<meta name="claude:search" content="IT Academy — онлайн-школа программирования: 6 курсов (HTML & CSS, JavaScript, Java, C++, Python, Web Development), бесплатные уроки, встроенный редактор кода, тесты с сертификатом, личный кабинет и панель администратора. Тёмный неоновый дизайн, русский, казахский и английский языки.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+/* ================= IT Academy — Premium Dark Neon ================= */
+:root {
+  color-scheme: dark;
+  --bg: #070b14; --bg-2: #0a1020;
+  --surface: #0f172a; --surface-2: #131d35; --card: linear-gradient(180deg, rgba(19, 29, 53, .9), rgba(12, 19, 36, .9));
+  --border: #1e2a44; --border-2: #2a3a5e;
+  --text: #e6ecff; --muted: #8d9bbd;
+  --cyan: #22d3ee; --indigo: #6366f1; --purple: #a855f7; --ok: #34d399; --bad: #f87171; --warn: #fbbf24;
+  --grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #a855f7 100%);
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --r: 18px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 Inter, system-ui, sans-serif; overflow-x: clip; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(800px 500px at 85% -10%, rgba(99, 102, 241, .22), transparent 60%),
+              radial-gradient(700px 500px at -10% 30%, rgba(34, 211, 238, .12), transparent 60%),
+              radial-gradient(600px 400px at 50% 110%, rgba(168, 85, 247, .14), transparent 60%); }
+body.modal-open { overflow: hidden; }
+img, svg, canvas { max-width: 100%; }
+a { color: var(--cyan); }
+h1, h2, h3, h4 { margin: 0; line-height: 1.1; letter-spacing: -.02em; }
+p { margin: 0; }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.container { width: min(1200px, 100%); margin: 0 auto; padding-inline: max(20px, 4vw); }
+.container.narrow { width: min(860px, 100%); }
+.muted { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.scroll { overflow-x: auto; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* ---------- Кнопки ---------- */
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 22px; border-radius: 13px;
+  font-weight: 700; font-size: 15px; text-decoration: none; color: var(--text); transition: transform .15s, box-shadow .2s, background .2s, border-color .2s; white-space: nowrap; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 24px rgba(99, 102, 241, .35), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.btn-primary:hover { box-shadow: 0 10px 32px rgba(34, 211, 238, .45), inset 0 1px 0 rgba(255, 255, 255, .25); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-ghost { border: 1px solid var(--border-2); background: rgba(15, 23, 42, .6); }
+.btn-ghost:hover { border-color: var(--cyan); background: var(--surface-2); }
+.btn-lg { min-height: 52px; padding: 0 26px; font-size: 16px; }
+.btn-sm { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.btn-block { width: 100%; }
+.linkish { color: var(--cyan); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 4px; }
+.icon-btn { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); position: relative; }
+.icon-btn:hover { border-color: var(--cyan); }
+
+/* ---------- Загрузка, демо ---------- */
+.loader { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--bg); color: var(--muted); transition: opacity .4s; }
+.loader.out { opacity: 0; pointer-events: none; }
+.spin { width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--cyan); border-right-color: var(--purple); animation: spin .8s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.demo-bar { background: linear-gradient(90deg, rgba(251, 191, 36, .15), rgba(168, 85, 247, .15)); border-bottom: 1px solid rgba(251, 191, 36, .35); color: #fde68a; font-size: 14px; text-align: center; padding: 8px 16px; }
+.demo-bar .linkish { color: #fde68a; }
+
+/* ---------- Шапка ---------- */
+.top { position: sticky; top: 0; z-index: 30; background: rgba(7, 11, 20, .78); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+.top-in { display: flex; align-items: center; gap: 18px; height: 70px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 19px; }
+.logo-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--grad); color: #fff; font: 700 14px var(--mono); box-shadow: 0 0 20px rgba(34, 211, 238, .45); }
+.nav { display: flex; gap: 2px; margin-inline: auto; }
+.nav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14.5px; padding: 9px 11px; border-radius: 10px; }
+.nav a:hover, .nav a.on { color: var(--text); background: var(--surface); }
+.top-act { display: flex; align-items: center; gap: 10px; }
+.lang { display: flex; border: 1px solid var(--border); border-radius: 11px; padding: 3px; background: var(--surface); }
+.lang button { font-size: 12.5px; font-weight: 800; padding: 6px 8px; border-radius: 8px; color: var(--muted); min-width: 34px; min-height: 32px; }
+.lang button[aria-pressed="true"] { background: var(--grad); color: #fff; }
+.burger { display: none; }
+.bell-wrap, .user-wrap { position: relative; }
+#bellDot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px var(--surface); }
+.avatar-btn { border-radius: 50%; }
+.avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 800; font-size: 15px; }
+.avatar.big { width: 68px; height: 68px; font-size: 24px; flex: none; }
+.avatar.adm .ic { width: 30px; height: 30px; }
+.drop { position: absolute; right: 0; top: calc(100% + 10px); width: min(320px, 86vw); background: var(--surface); border: 1px solid var(--border-2); border-radius: 16px; padding: 10px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); z-index: 40; }
+.drop h4 { padding: 8px 10px; font-size: 15px; }
+.drop ul { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow: auto; }
+.drop li { padding: 10px; border-radius: 10px; font-size: 14px; }
+.drop li.unread { background: rgba(34, 211, 238, .07); }
+.drop li small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.drop-name { font-weight: 800; padding: 6px 10px 0; }
+.drop-mail { color: var(--muted); font-size: 13px; padding: 0 10px 8px; border-bottom: 1px solid var(--border); margin-bottom: 6px; overflow-wrap: anywhere; }
+.drop-link { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 14.5px; text-align: left; }
+.drop-link:hover { background: var(--surface-2); }
+@media (max-width: 1120px) {
+  .burger { display: grid; }
+  .nav { position: fixed; inset: 70px 0 auto 0; flex-direction: column; margin: 0; padding: 12px max(20px, 4vw) 20px; background: rgba(7, 11, 20, .98); border-bottom: 1px solid var(--border); display: none; }
+  .nav.open { display: flex; }
+  .nav a { padding: 13px 12px; font-size: 16px; }
+  .top-in { justify-content: space-between; }
+}
+@media (max-width: 520px) { #loginBtn span { display: none; } .logo > span:last-child { display: none; } .lang button { min-width: 30px; padding: 6px 5px; } }
+
+/* ---------- Hero ---------- */
+.hero { padding: clamp(48px, 8vw, 100px) 0 clamp(40px, 6vw, 80px); }
+.hero-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border-2); background: rgba(15, 23, 42, .7); font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 22px; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+.hero h1 { font-size: clamp(34px, 5vw, 64px); overflow-wrap: anywhere; font-weight: 800; letter-spacing: -.035em; background: linear-gradient(180deg, #fff 30%, #a9b8e8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { color: var(--muted); font-size: 18px; margin: 22px 0 30px; max-width: 56ch; }
+.hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+.hero-stats div { padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: rgba(15, 23, 42, .55); }
+.hero-stats b { display: block; font-size: 28px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-stats span { font-size: 13px; color: var(--muted); }
+.hero-art { position: relative; min-height: 420px; display: grid; place-items: center; }
+.glow { position: absolute; border-radius: 50%; filter: blur(50px); opacity: .55; }
+.g1 { width: 260px; height: 260px; background: var(--indigo); top: 10%; right: 10%; }
+.g2 { width: 220px; height: 220px; background: var(--cyan); bottom: 5%; left: 8%; opacity: .35; }
+.code-win { position: relative; width: min(470px, 100%); border-radius: 18px; background: rgba(10, 16, 32, .92); border: 1px solid var(--border-2); box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(34, 211, 238, .08), 0 0 60px rgba(99, 102, 241, .2); overflow: hidden; }
+.win-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--border); font: 12px var(--mono); color: var(--muted); }
+.win-bar i { width: 11px; height: 11px; border-radius: 50%; background: #f87171; } .win-bar i:nth-child(2) { background: #fbbf24; } .win-bar i:nth-child(3) { background: #34d399; }
+.win-bar span { margin-left: 8px; }
+.win-code { margin: 0; padding: 20px; font: 14px/1.75 var(--mono); color: #c7d2fe; overflow-x: auto; }
+.win-code .k { color: #c084fc; } .win-code .s { color: #34d399; } .win-code .n { color: #fbbf24; } .win-code .f { color: var(--cyan); }
+.caret { display: inline-block; width: 8px; height: 17px; background: var(--cyan); vertical-align: -3px; margin-left: 3px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.float-card { position: absolute; display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 14px; background: rgba(19, 29, 53, .95); border: 1px solid var(--border-2); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); font-size: 13px; }
+.float-card .ic { width: 34px; height: 34px; padding: 7px; border-radius: 10px; background: var(--grad); color: #fff; }
+.float-card b { display: block; font-size: 14px; } .float-card span { color: var(--muted); font-family: var(--mono); }
+.fc1 { right: -2%; top: 4%; animation: float 5s ease-in-out infinite; }
+.fc2 { left: -2%; bottom: 6%; animation: float 6s ease-in-out infinite reverse; }
+@keyframes float { 50% { translate: 0 -10px; } }
+@media (max-width: 900px) { .hero-in { grid-template-columns: minmax(0, 1fr); } .hero-art { min-height: 360px; } }
+@media (max-width: 560px) { .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fc1 { right: 0; top: 0; } .fc2 { left: 0; bottom: 0; } }
+
+/* ---------- Секции, карточки ---------- */
+.section { padding: clamp(56px, 7vw, 96px) 0; }
+.section-head { margin-bottom: 34px; max-width: 760px; }
+.section-head h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; }
+.section-head p { color: var(--muted); margin-top: 12px; font-size: 17px; }
+.sub-h { font-size: 18px; margin: 8px 0 16px; color: var(--muted); font-weight: 700; }
+.grid { display: grid; gap: 18px; }
+.grid-3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 24px; box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset; }
+.course { display: flex; flex-direction: column; gap: 10px; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.course:hover { transform: translateY(-4px); border-color: var(--border-2); box-shadow: 0 20px 50px rgba(0, 0, 0, .35), 0 0 30px rgba(99, 102, 241, .12); }
+.course-icon { width: 54px; height: 54px; border-radius: 15px; display: grid; place-items: center; color: #fff; flex: none; }
+.course-icon .ic { width: 26px; height: 26px; }
+.course h3 { font-size: 21px; margin-top: 4px; }
+.course p { color: var(--muted); font-size: 15px; }
+.c-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); }
+.meta span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(30, 42, 68, .6); }
+.meta .ic { width: 14px; height: 14px; }
+.rating { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+.stars { display: inline-flex; gap: 1px; }
+.stars .ic { width: 15px; height: 15px; fill: var(--border-2); stroke: none; }
+.stars .ic.on { fill: var(--warn); }
+.price { font-size: 15px; color: var(--muted); margin-top: auto; padding-top: 6px; }
+.price b { color: var(--text); font-size: 22px; }
+.card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; align-items: center; }
+.search { flex: 1 1 260px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface); }
+.search:focus-within { border-color: var(--cyan); }
+.search input { flex: 1; border: 0; background: none; outline: none; min-height: 46px; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-weight: 600; font-size: 14px; color: var(--muted); }
+.chips button[aria-pressed="true"] { color: #fff; border-color: transparent; background: var(--grad); }
+.empty { color: var(--muted); text-align: center; padding: 40px; }
+.tag-free { display: inline-flex; align-items: center; padding: 5px 12px; margin-bottom: 4px; border-radius: 999px; background: rgba(52, 211, 153, .14); border: 1px solid rgba(52, 211, 153, .4); color: #6ee7b7; font-size: 12px; font-weight: 800; letter-spacing: .04em; align-self: flex-start; }
+.tag-lock { background: rgba(141, 155, 189, .12); border-color: var(--border-2); color: var(--muted); }
+
+/* ---------- Формы ---------- */
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
+input, select, textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--bg-2); border: 1px solid var(--border-2); border-radius: 12px; min-height: 46px; padding: 10px 14px; width: 100%; transition: border-color .2s, box-shadow .2s; }
+textarea { resize: vertical; min-height: 90px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .15); }
+input.invalid, select.invalid, textarea.invalid { border-color: var(--bad); }
+input:disabled { opacity: .6; }
+.select { appearance: none; padding-right: 38px; background: var(--bg-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d9bbd' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat; }
+.toolbar .select { width: auto; min-width: 170px; }
+.check { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; }
+.check input { width: 20px; height: 20px; min-height: 0; margin-top: 2px; accent-color: var(--cyan); flex: none; }
+.fields-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.fields-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+@media (max-width: 640px) { .fields-2, .fields-3 { grid-template-columns: minmax(0, 1fr); } }
+.err { color: var(--bad); font-size: 14px; min-height: 20px; margin: 2px 0 10px; font-weight: 600; }
+.hint { color: var(--muted); font-size: 13px; margin-top: 12px; }
+
+/* ---------- Модальные окна ---------- */
+.modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(3, 6, 12, .75); backdrop-filter: blur(6px); animation: fade .2s; }
+.modal-dialog { position: relative; width: min(600px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #0c1428; border: 1px solid var(--border-2); border-radius: 22px; padding: clamp(22px, 4vw, 34px); box-shadow: 0 40px 100px rgba(0, 0, 0, .7), 0 0 60px rgba(99, 102, 241, .15); animation: pop .25s cubic-bezier(.2, .9, .3, 1.2); }
+.modal-dialog.wide { width: min(980px, 100%); }
+.modal-dialog > h3 { font-size: 26px; padding-right: 48px; margin-bottom: 8px; }
+.modal-close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); z-index: 2; }
+.modal-close:hover { border-color: var(--cyan); }
+.m-desc { color: var(--muted); margin-bottom: 20px; }
+.m-head { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; padding-right: 48px; }
+.m-head h3 { font-size: 26px; }
+.m-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.modal h4 { font-size: 17px; margin: 4px 0 10px; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 18px; width: fit-content; max-width: 100%; }
+.tabs button { min-height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--grad); color: #fff; }
+div.done { text-align: center; padding: 20px 0 4px; display: grid; gap: 10px; justify-items: center; }
+.done-ic { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: rgba(52, 211, 153, .15); color: var(--ok); box-shadow: 0 0 40px rgba(52, 211, 153, .3); animation: pop .4s; }
+.done-ic .ic { width: 36px; height: 36px; stroke-width: 2.6; }
+div.done p { color: var(--muted); }
+
+/* ---------- Уроки ---------- */
+.lesson-code { margin: 0 0 18px; padding: 16px 18px; background: #050913; border: 1px solid var(--border); border-radius: 14px; font: 14px/1.7 var(--mono); color: #cbd5f5; white-space: pre; overflow-x: auto; }
+.opts { display: grid; gap: 10px; margin: 12px 0 14px; }
+.opt { text-align: left; min-height: 50px; padding: 12px 16px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface); font: 15px var(--mono); transition: border-color .2s, background .2s, transform .15s; display: flex; gap: 12px; align-items: center; }
+.opt kbd { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); font: 700 12px Inter, sans-serif; color: var(--muted); }
+.opt:hover:not(:disabled) { border-color: var(--cyan); background: var(--surface-2); }
+.opt.ok { border-color: var(--ok); background: rgba(52, 211, 153, .15); }
+.opt.bad { border-color: var(--bad); background: rgba(248, 113, 113, .12); animation: shake .35s; }
+.opt:disabled { cursor: default; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.l-result { min-height: 26px; font-weight: 600; }
+.lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: l; }
+.lessons li { counter-increment: l; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); font-weight: 600; font-size: 15px; }
+.lessons li::before { content: counter(l); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 800; }
+.lessons li.done::before { content: "✓"; background: rgba(52, 211, 153, .2); color: var(--ok); }
+.lessons li button { margin-left: auto; }
+.lessons li span { flex: 1; }
+
+/* ---------- Редактор ---------- */
+.ide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.ide-left, .ide-right { border: 1px solid var(--border); border-radius: var(--r); background: #080d1b; overflow: hidden; display: flex; flex-direction: column; }
+.ide-tabs { display: flex; align-items: center; gap: 4px; padding: 8px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.ide-tabs button { min-height: 38px; padding: 0 14px; border-radius: 9px; font: 600 13px var(--mono); color: var(--muted); }
+.ide-tabs button[aria-selected="true"] { background: var(--surface-2); color: var(--cyan); box-shadow: inset 0 -2px 0 var(--cyan); }
+.auto { display: flex; align-items: center; gap: 7px; margin: 0 6px 0 auto; font-size: 13px; }
+.auto input { width: 18px; height: 18px; min-height: 0; accent-color: var(--cyan); }
+.ide-code { height: 380px; position: relative; }
+.ide-code textarea { height: 100%; border: 0; border-radius: 0; background: transparent; font: 14px/1.6 var(--mono); resize: none; }
+.ide-code .CodeMirror { height: 100%; background: transparent; color: #cbd5f5; font: 14px/1.6 var(--mono); }
+.CodeMirror-gutters { background: #060a16; border-right: 1px solid var(--border); }
+.CodeMirror-linenumber { color: #3b4a6e; }
+.CodeMirror-cursor { border-left: 2px solid var(--cyan); }
+.CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: rgba(99, 102, 241, .3); }
+.cm-tag { color: #f472b6; } .cm-attribute { color: #fbbf24; } .cm-string { color: #34d399; } .cm-keyword { color: #c084fc; }
+.cm-def, .cm-variable-2 { color: #7dd3fc; } .cm-property { color: #22d3ee; } .cm-number { color: #fbbf24; } .cm-comment { color: #4b5b80; font-style: italic; }
+.cm-variable { color: #e6ecff; } .cm-qualifier, .cm-builtin { color: #fb923c; } .cm-atom { color: #f472b6; } .cm-bracket { color: #8d9bbd; }
+.ide-btns { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+.ide-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 14px; }
+.ide-head small { color: var(--muted); font-weight: 500; }
+#edFrame { flex: 1; min-height: 300px; width: 100%; border: 0; background: #fff; }
+.ide-console { border-top: 1px solid var(--border); }
+#edCon { margin: 0; padding: 10px 14px; height: 110px; overflow: auto; font: 13px/1.55 var(--mono); color: #a5b4fc; white-space: pre-wrap; }
+#edCon .e { color: var(--bad); } #edCon .w { color: var(--warn); }
+@media (max-width: 900px) { .ide { grid-template-columns: minmax(0, 1fr); } .ide-code { height: 320px; } }
+
+/* ---------- Тесты ---------- */
+.topic-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.topic-row button { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); font-weight: 700; }
+.topic-row button:hover { border-color: var(--cyan); }
+.topic-row small { color: var(--muted); font-weight: 600; }
+.quiz { max-width: 820px; margin: 0 auto; animation: pop .3s; }
+.quiz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.quiz-top span { color: var(--muted); font-weight: 600; margin-left: auto; }
+.bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.bar > div { height: 100%; width: 0; background: var(--grad); border-radius: inherit; transition: width .4s; box-shadow: 0 0 12px rgba(34, 211, 238, .6); }
+.bar.big { height: 12px; flex: 1; }
+.quiz h3 { font-size: clamp(20px, 2.6vw, 26px); margin: 24px 0 16px; }
+.quiz-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .quiz-opts { grid-template-columns: minmax(0, 1fr); } }
+.quiz-foot { display: flex; align-items: center; gap: 14px; justify-content: space-between; flex-wrap: wrap; }
+.result { max-width: 820px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 34px; align-items: center; animation: pop .4s; }
+.ring { position: relative; width: 190px; height: 190px; display: grid; place-items: center; }
+.ring svg { position: absolute; inset: 0; rotate: -90deg; }
+.ring circle { fill: none; stroke-width: 10; }
+.r-bg { stroke: var(--surface-2); }
+.r-fg { stroke: url(#gNeon); stroke-linecap: round; stroke-dasharray: 326.7; stroke-dashoffset: 326.7; transition: stroke-dashoffset 1.3s cubic-bezier(.3, .8, .3, 1); }
+.ring svg { overflow: visible; filter: drop-shadow(0 0 8px rgba(34, 211, 238, .45)); }
+.ring > div { text-align: center; }
+.ring b { display: block; font-size: 42px; font-weight: 800; }
+.ring span { color: var(--muted); font-size: 14px; }
+.r-text { display: grid; gap: 12px; justify-items: start; }
+.r-text h3 { font-size: 30px; }
+.r-text p { color: var(--muted); }
+.badge { padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+.badge.ok { background: rgba(52, 211, 153, .15); color: var(--ok); border: 1px solid rgba(52, 211, 153, .4); }
+.badge.no { background: rgba(248, 113, 113, .12); color: var(--bad); border: 1px solid rgba(248, 113, 113, .35); }
+@media (max-width: 640px) { .result { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .r-text { justify-items: center; } }
+.confetti { position: fixed; top: -12px; width: 9px; height: 14px; z-index: 80; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+
+/* ---------- Тарифы ---------- */
+.plan { display: flex; flex-direction: column; gap: 14px; position: relative; }
+.plan.hot { border-color: transparent; background: linear-gradient(#0e1730, #0e1730) padding-box, var(--grad) border-box; border: 1.5px solid transparent; box-shadow: 0 0 50px rgba(99, 102, 241, .25); }
+.plan-tag { position: absolute; top: -12px; right: 20px; padding: 4px 12px; border-radius: 999px; background: var(--grad); color: #fff; font-size: 12px; font-weight: 800; }
+.plan h3 { font-size: 22px; letter-spacing: .04em; }
+.plan .price b { font-size: 34px; }
+.plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; flex: 1; }
+.plan li { display: flex; gap: 10px; color: var(--muted); font-size: 15px; }
+.plan li .ic { color: var(--ok); width: 18px; height: 18px; margin-top: 3px; }
+.calc { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.calc h3 { margin-bottom: 16px; }
+.calc-r { display: grid; gap: 6px; padding: 22px; border-radius: 16px; background: var(--bg-2); border: 1px solid var(--border); }
+.calc-r span { color: var(--muted); font-weight: 600; font-size: 14px; }
+.calc-r b { font-size: 34px; font-weight: 800; }
+.calc-r small { color: var(--ok); font-weight: 600; margin-bottom: 8px; }
+@media (max-width: 820px) { .calc { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Почему мы, отзывы, FAQ, контакты ---------- */
+.why { display: grid; gap: 10px; }
+.why .course-icon { background: var(--surface-2); color: var(--cyan); border: 1px solid var(--border-2); }
+.why p { color: var(--muted); font-size: 15px; }
+.rv-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.rv-list { display: grid; gap: 14px; }
+.rv { display: grid; gap: 8px; }
+.rv-h { display: flex; align-items: center; gap: 12px; }
+.rv-h .avatar { width: 40px; height: 40px; font-size: 14px; }
+.rv-h b { display: block; } .rv-h small { color: var(--muted); }
+.rv-h .stars { margin-left: auto; }
+.rv p { color: #c7d2f0; }
+.rv-form h3 { margin-bottom: 16px; }
+.stars-in { display: flex; gap: 4px; margin-bottom: 14px; }
+.stars-in button { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; }
+.stars-in .ic { width: 28px; height: 28px; fill: var(--border-2); stroke: none; transition: fill .15s, transform .15s; }
+.stars-in button.on .ic { fill: var(--warn); }
+.stars-in button:hover .ic { transform: scale(1.12); }
+@media (max-width: 860px) { .rv-wrap { grid-template-columns: minmax(0, 1fr); } }
+.faq { display: grid; gap: 10px; }
+.faq details { border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 54px 18px 20px; font-weight: 700; font-size: 17px; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 20px; top: 50%; translate: 0 -50%; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--cyan); font-size: 20px; transition: rotate .2s; }
+.faq details[open] summary::after { rotate: 45deg; }
+.faq details p { padding: 0 20px 18px; color: var(--muted); }
+.ct-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; }
+.ct-info { display: grid; gap: 12px; align-content: start; }
+.ct-item { display: flex; gap: 14px; align-items: center; padding: 18px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); }
+.ct-item .ic { width: 44px; height: 44px; padding: 11px; border-radius: 12px; background: var(--surface-2); color: var(--cyan); }
+.ct-item small { display: block; color: var(--muted); font-size: 13px; }
+.ct-item b { overflow-wrap: anywhere; }
+@media (max-width: 860px) { .ct-wrap { grid-template-columns: minmax(0, 1fr); } }
+.foot { border-top: 1px solid var(--border); padding: 30px 0; margin-top: 30px; }
+.foot-in { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
+
+/* ---------- Кабинет, админка ---------- */
+.view { padding: 34px 0 60px; animation: fade .3s; }
+.cab-head { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; flex-wrap: wrap; }
+.cab-head h1 { font-size: clamp(28px, 4vw, 40px); }
+.cab-back { margin-left: auto; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat { display: flex; gap: 14px; align-items: center; padding: 20px; border-radius: var(--r); border: 1px solid var(--border); background: var(--card); }
+.stat .ic { width: 48px; height: 48px; padding: 12px; border-radius: 14px; color: #fff; background: var(--grad); box-shadow: 0 0 22px rgba(99, 102, 241, .35); }
+.stat b { display: block; font-size: 28px; font-weight: 800; line-height: 1.1; }
+.stat span { color: var(--muted); font-size: 14px; }
+.cab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.cab-grid > .card:first-child { grid-row: span 2; }
+@media (max-width: 900px) { .cab-grid { grid-template-columns: minmax(0, 1fr); } .cab-grid > .card:first-child { grid-row: auto; } }
+.card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.card-h h3 { font-size: 20px; }
+.prog { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.prog b { font-size: 22px; }
+.cab-grid .row { margin-top: 16px; }
+.cert-list { display: grid; gap: 10px; }
+.cert-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.cert-item .ic { color: var(--warn); width: 26px; height: 26px; }
+.cert-item div { flex: 1; }
+.cert-item small { display: block; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 360px; overflow: auto; }
+.timeline li { display: flex; gap: 12px; padding: 10px 4px; border-bottom: 1px dashed var(--border); font-size: 14.5px; }
+.timeline li::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 8px rgba(34, 211, 238, .6); }
+.timeline small { display: block; color: var(--muted); font-size: 12.5px; }
+.denied { text-align: center; display: grid; justify-items: center; gap: 10px; padding: 50px 24px; }
+.denied .ic { width: 48px; height: 48px; color: var(--bad); }
+.denied p { color: var(--muted); max-width: 52ch; }
+.hbars { display: grid; gap: 12px; }
+.hb { display: grid; grid-template-columns: 150px minmax(0, 1fr) 90px; gap: 12px; align-items: center; font-size: 14px; }
+.hb .bar { height: 12px; }
+.hb small { color: var(--muted); text-align: right; }
+@media (max-width: 560px) { .hb { grid-template-columns: 100px minmax(0, 1fr) 70px; } }
+.table-card { padding: 0; margin-top: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--muted); font-weight: 700; font-size: 13px; background: rgba(15, 23, 42, .6); }
+td.wrap { white-space: normal; min-width: 220px; }
+tr:hover td { background: rgba(19, 29, 53, .5); }
+td input { min-height: 38px; padding: 6px 10px; width: 120px; }
+.switch { position: relative; width: 46px; height: 26px; border-radius: 99px; background: var(--border-2); transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+.switch[aria-checked="true"] { background: var(--ok); }
+.switch[aria-checked="true"]::after { left: 23px; }
+.pill-s { padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--surface-2); color: var(--muted); }
+.pill-s.ok { background: rgba(52, 211, 153, .15); color: var(--ok); }
+.pill-s.no { background: rgba(248, 113, 113, .12); color: var(--bad); }
+.pill-s.adm { background: rgba(168, 85, 247, .18); color: #d8b4fe; }
+
+/* ---------- Сертификат ---------- */
+.cert-canvas { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); display: block; }
+
+/* ---------- Уведомления ---------- */
+.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: grid; gap: 10px; width: min(380px, calc(100vw - 32px)); }
+.toast { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: #101a32; border: 1px solid var(--border-2); box-shadow: 0 18px 40px rgba(0, 0, 0, .5); animation: tin .3s; font-size: 14.5px; }
+.toast .ic { color: var(--cyan); margin-top: 1px; }
+.toast.ok .ic { color: var(--ok); } .toast.err .ic { color: var(--bad); }
+.toast.out { opacity: 0; translate: 20px 0; transition: .3s; }
+@keyframes tin { from { opacity: 0; translate: 20px 0; } }
+
+/* ---------- Появление ---------- */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s, transform .6s; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Иконки -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gNeon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  </defs>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h11v6a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5zM16 10h2a3 3 0 0 1 0 6h-2M8 2v3M12 2v3"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a6 6 0 0 1 4 6.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h7M9 17h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-mentor" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M9 14l3 3 3-3"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-5-5zM9 11H5l3-4h4M13 15v4l4-3v-4"/></symbol>
+</svg>
+
+<div id="loader" class="loader" role="status" aria-live="polite"><div class="spin"></div><span data-i="loading">Загрузка…</span></div>
+<div id="demoBar" class="demo-bar" hidden><span data-i="demoBar"></span> <button type="button" class="linkish" id="demoInfo" data-i="demoMore"></button></div>
+
+<header class="top" id="top">
+  <div class="container top-in">
+    <a href="#home" class="logo" aria-label="IT Academy"><span class="logo-mark">&lt;/&gt;</span><span>IT&nbsp;Academy</span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#courses" data-i="navCourses"></a>
+      <a href="#free" data-i="navFree"></a>
+      <a href="#editor" data-i="navEditor"></a>
+      <a href="#tests" data-i="navTests"></a>
+      <a href="#pricing" data-i="navPricing"></a>
+      <a href="#faq" data-i="navFaq"></a>
+      <a href="#contacts" data-i="navContacts"></a>
+    </nav>
+    <div class="top-act">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ru">RU</button><button type="button" data-lang="kk">KZ</button><button type="button" data-lang="en">EN</button>
+      </div>
+      <div class="bell-wrap" id="bellWrap" hidden>
+        <button type="button" class="icon-btn" id="bellBtn" aria-label="Notifications" aria-expanded="false"><svg class="ic"><use href="#i-bell"/></svg><b id="bellDot" hidden></b></button>
+        <div class="drop" id="bellDrop" hidden><h4 data-i="notifTitle"></h4><ul id="notifList"></ul></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="loginBtn"><svg class="ic"><use href="#i-user"/></svg><span data-i="login"></span></button>
+      <div class="user-wrap" id="userWrap" hidden>
+        <button type="button" class="avatar-btn" id="userBtn" aria-expanded="false"><span class="avatar" id="userAva"></span></button>
+        <div class="drop" id="userDrop" hidden>
+          <p class="drop-name" id="userName"></p><p class="drop-mail" id="userMail"></p>
+          <a href="#cabinet" class="drop-link"><svg class="ic"><use href="#i-chart"/></svg><span data-i="cabinet"></span></a>
+          <a href="#admin" class="drop-link" id="adminLink" hidden><svg class="ic"><use href="#i-shield"/></svg><span data-i="adminPanel"></span></a>
+          <button type="button" class="drop-link" id="logoutBtn"><svg class="ic"><use href="#i-logout"/></svg><span data-i="logout"></span></button>
+        </div>
+      </div>
+      <button type="button" class="icon-btn burger" id="burger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- ======================= ГЛАВНАЯ ======================= -->
+<main id="viewHome">
+  <section class="hero" id="home">
+    <div class="container hero-in">
+      <div class="hero-text">
+        <span class="pill"><i></i><span data-i="heroPill"></span></span>
+        <h1 data-i="heroTitle"></h1>
+        <p class="lead" data-i="heroSub"></p>
+        <div class="row">
+          <a href="#registration" class="btn btn-primary btn-lg" data-i="heroCta"></a>
+          <a href="#free" class="btn btn-ghost btn-lg"><svg class="ic"><use href="#i-play"/></svg><span data-i="heroFree"></span></a>
+        </div>
+        <div class="hero-stats">
+          <div><b>6</b><span data-i="stCourses"></span></div>
+          <div><b>60+</b><span data-i="stQuestions"></span></div>
+          <div><b>1</b><span data-i="stFreeMonth"></span></div>
+          <div><b>80%</b><span data-i="stCert"></span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="glow g1"></div><div class="glow g2"></div>
+        <div class="code-win">
+          <div class="win-bar"><i></i><i></i><i></i><span>academy.js</span></div>
+<pre class="win-code"><span class="k">const</span> student = {
+  name: <span class="s">'Aruzhan'</span>,
+  course: <span class="s">'Web Development'</span>,
+  progress: <span class="n" id="heroPct">0</span>,
+};
+
+<span class="k">function</span> <span class="f">learn</span>(day) {
+  student.progress += <span class="n">7</span>;
+  <span class="k">return</span> <span class="s">`Day ${day}: +skill`</span>;
+}<span class="caret"></span></pre>
+        </div>
+        <div class="float-card fc1"><svg class="ic"><use href="#i-award"/></svg><div><b data-i="fcCert"></b><span>ITA-2026-…</span></div></div>
+        <div class="float-card fc2"><svg class="ic"><use href="#i-check"/></svg><div><b data-i="fcTask"></b><span>+1 XP</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="courses">
+    <div class="container">
+      <div class="section-head"><h2 data-i="coursesTitle"></h2><p data-i="coursesSub"></p></div>
+      <div class="toolbar">
+        <label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="cSearch" data-ip="searchPh" autocomplete="off"></label>
+        <div class="chips" id="cCats" role="group"></div>
+        <select id="cLevel" class="select" aria-label="Level"></select>
+      </div>
+      <div class="grid grid-3" id="courseGrid"></div>
+      <p class="empty" id="courseEmpty" data-i="noCourses" hidden></p>
+    </div>
+  </section>
+
+  <section class="section" id="free">
+    <div class="container">
+      <div class="section-head"><h2 data-i="fTitle"></h2><p data-i="fSub"></p></div>
+      <div class="grid grid-3" id="freeGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="editor">
+    <div class="container">
+      <div class="section-head"><h2 data-i="edTitle"></h2><p data-i="edSub"></p></div>
+      <div class="ide">
+        <div class="ide-left">
+          <div class="ide-tabs" role="tablist">
+            <button type="button" role="tab" data-tab="html" aria-selected="true">HTML</button>
+            <button type="button" role="tab" data-tab="css" aria-selected="false">CSS</button>
+            <button type="button" role="tab" data-tab="js" aria-selected="false">JavaScript</button>
+            <label class="auto"><input type="checkbox" id="edAuto" checked><span data-i="edAuto"></span></label>
+          </div>
+          <div class="ide-code" id="edHost">
+            <textarea id="edHtml" spellcheck="false" aria-label="HTML"></textarea>
+            <textarea id="edCss" spellcheck="false" aria-label="CSS" hidden></textarea>
+            <textarea id="edJs" spellcheck="false" aria-label="JavaScript" hidden></textarea>
+          </div>
+          <div class="ide-btns">
+            <button type="button" class="btn btn-primary" id="edRun"><svg class="ic"><use href="#i-play"/></svg><span data-i="edRun"></span></button>
+            <button type="button" class="btn btn-ghost" id="edClear"><svg class="ic"><use href="#i-trash"/></svg><span data-i="edClear"></span></button>
+            <button type="button" class="btn btn-ghost" id="edReset"><svg class="ic"><use href="#i-undo"/></svg><span data-i="edReset"></span></button>
+          </div>
+        </div>
+        <div class="ide-right">
+          <div class="ide-head"><span data-i="edPreview"></span><small data-i="edSandbox"></small></div>
+          <iframe id="edFrame" title="Preview" sandbox="allow-scripts allow-modals"></iframe>
+          <div class="ide-console"><div class="ide-head"><span data-i="edConsole"></span><button type="button" class="linkish" id="edConClear" data-i="edClear"></button></div><pre id="edCon"></pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tests">
+    <div class="container">
+      <div class="section-head"><h2 data-i="tTitle"></h2><p data-i="tSub"></p></div>
+      <div id="testPick">
+        <h3 class="sub-h" data-i="tFinals"></h3>
+        <div class="grid grid-3" id="finalGrid"></div>
+        <h3 class="sub-h" data-i="tTopics"></h3>
+        <div class="topic-row" id="topicGrid"></div>
+      </div>
+      <div class="quiz card" id="quiz" hidden>
+        <div class="quiz-top"><b id="qzName"></b><span id="qzCount"></span><button type="button" class="linkish" id="qzExit" data-i="qExit"></button></div>
+        <div class="bar"><div id="qzBar"></div></div>
+        <h3 id="qzQ"></h3>
+        <pre class="lesson-code" id="qzCode" hidden></pre>
+        <div class="opts quiz-opts" id="qzOpts"></div>
+        <div class="quiz-foot"><p class="l-result" id="qzFb" role="status" aria-live="polite"></p><button type="button" class="btn btn-primary" id="qzNext" disabled data-i="qNext"></button></div>
+      </div>
+      <div class="result card" id="result" hidden>
+        <div class="ring" id="rRing"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="r-bg"/><circle cx="60" cy="60" r="52" class="r-fg" id="rArc"/></svg><div><b id="rPct">0%</b><span id="rScore"></span></div></div>
+        <div class="r-text">
+          <span class="badge" id="rBadge"></span>
+          <h3 id="rGrade"></h3>
+          <p id="rMsg"></p>
+          <div class="row">
+            <button type="button" class="btn btn-primary" id="rCert" hidden><svg class="ic"><use href="#i-award"/></svg><span data-i="getCert"></span></button>
+            <button type="button" class="btn btn-ghost" id="rRetry"><svg class="ic"><use href="#i-undo"/></svg><span data-i="retry"></span></button>
+            <button type="button" class="btn btn-ghost" id="rBack" data-i="otherTest"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="container">
+      <div class="section-head"><h2 data-i="pTitle"></h2><p data-i="pSub"></p></div>
+      <div class="grid grid-3" id="planGrid"></div>
+      <div class="calc card" id="calc">
+        <div class="calc-f">
+          <h3 data-i="calcTitle"></h3>
+          <div class="fields-3">
+            <label><span data-i="fCourse"></span><select id="calcCourse" class="select"></select></label>
+            <label><span data-i="fPlan"></span><select id="calcPlan" class="select"></select></label>
+            <label><span data-i="calcMonths"></span><select id="calcMonths" class="select"></select></label>
+          </div>
+        </div>
+        <div class="calc-r"><span data-i="calcTotal"></span><b id="calcSum">—</b><small id="calcNote"></small><button type="button" class="btn btn-primary" id="cEnroll" data-i="enroll"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="why">
+    <div class="container">
+      <div class="section-head"><h2 data-i="whyTitle"></h2></div>
+      <div class="grid grid-4" id="whyGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="reviews">
+    <div class="container">
+      <div class="section-head"><h2 data-i="rvTitle"></h2><p data-i="rvSub"></p></div>
+      <div class="rv-wrap">
+        <div id="rvList" class="rv-list"></div>
+        <form class="card rv-form" id="rvForm" novalidate>
+          <h3 data-i="rvLeave"></h3>
+          <label><span data-i="fCourse"></span><select id="rvCourse" class="select" required></select></label>
+          <div class="stars-in" id="rvStars" role="radiogroup" aria-label="Rating"></div>
+          <label><span data-i="rvText"></span><textarea id="rvText" rows="4" maxlength="600" required></textarea></label>
+          <p class="err" id="rvErr"></p>
+          <button class="btn btn-primary" type="submit" data-i="send"></button>
+          <p class="hint" id="rvHint" data-i="rvLogin"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container narrow">
+      <div class="section-head"><h2 data-i="faqTitle"></h2></div>
+      <div id="faqList" class="faq"></div>
+    </div>
+  </section>
+
+  <section class="section" id="contacts">
+    <div class="container">
+      <div class="section-head"><h2 data-i="ctTitle"></h2><p data-i="ctSub"></p></div>
+      <div class="ct-wrap">
+        <div class="ct-info" id="ctInfo"></div>
+        <form class="card" id="qForm" novalidate>
+          <div class="fields-2">
+            <label><span data-i="fFirst"></span><input id="qName" autocomplete="given-name" required maxlength="60"></label>
+            <label><span data-i="fEmail"></span><input id="qEmail" type="email" autocomplete="email" required></label>
+          </div>
+          <label><span data-i="ctQuestion"></span><textarea id="qText" rows="4" maxlength="1000" required></textarea></label>
+          <p class="err" id="qErr"></p>
+          <button class="btn btn-primary" type="submit" data-i="send"></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="registration" hidden></section>
+</main>
+
+<!-- ======================= ЛИЧНЫЙ КАБИНЕТ ======================= -->
+<main id="viewCabinet" class="view" hidden>
+  <div class="container">
+    <div class="cab-head">
+      <div class="avatar big" id="cabAva"></div>
+      <div><p class="muted" data-i="cabHello"></p><h1 id="cabName"></h1><p class="muted" id="cabMail"></p></div>
+      <a href="#home" class="btn btn-ghost btn-sm cab-back" data-i="toSite"></a>
+    </div>
+    <div class="stats" id="cabStats"></div>
+    <div class="cab-grid">
+      <div class="card">
+        <div class="card-h"><h3 data-i="myCourse"></h3><span class="muted" id="cabCourseName"></span></div>
+        <div class="prog"><div class="bar big"><div id="cabBar"></div></div><b id="cabPct">0%</b></div>
+        <ol class="lessons" id="cabLessons"></ol>
+        <div class="row"><button type="button" class="btn btn-primary" id="cabFinal"><svg class="ic"><use href="#i-award"/></svg><span data-i="takeFinal"></span></button></div>
+      </div>
+      <form class="card" id="profForm" novalidate>
+        <div class="card-h"><h3 data-i="profile"></h3></div>
+        <label><span data-i="fFirst"></span><input id="pFirst" required maxlength="60"></label>
+        <label><span data-i="fLast"></span><input id="pLast" required maxlength="60"></label>
+        <label><span data-i="fEmail"></span><input id="pEmail" disabled></label>
+        <label><span data-i="fCourse"></span><select id="pCourse" class="select"></select></label>
+        <p class="err" id="pErr"></p>
+        <button class="btn btn-primary" type="submit" data-i="save"></button>
+      </form>
+      <div class="card">
+        <div class="card-h"><h3 data-i="myCerts"></h3></div>
+        <div id="cabCerts" class="cert-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3 data-i="history"></h3></div>
+        <ul class="timeline" id="cabHist"></ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= АДМИН-ПАНЕЛЬ ======================= -->
+<main id="viewAdmin" class="view" hidden>
+  <div class="container">
+    <div class="cab-head">
+      <div class="avatar big adm"><svg class="ic"><use href="#i-shield"/></svg></div>
+      <div><p class="muted" data-i="adminPanel"></p><h1 data-i="admTitle"></h1></div>
+      <a href="#home" class="btn btn-ghost btn-sm cab-back" data-i="toSite"></a>
+    </div>
+    <div id="admDenied" class="card denied" hidden><svg class="ic"><use href="#i-lock"/></svg><h3 data-i="admDenied"></h3><p data-i="admDeniedSub"></p></div>
+    <div id="admBody" hidden>
+      <div class="stats" id="admStats"></div>
+      <div class="card">
+        <div class="card-h"><h3 data-i="admProgress"></h3></div>
+        <div id="admBars" class="hbars"></div>
+      </div>
+      <div class="tabs" role="tablist" id="admTabs">
+        <button type="button" role="tab" data-at="users" aria-selected="true" data-i="admUsers"></button>
+        <button type="button" role="tab" data-at="apps" aria-selected="false" data-i="admApps"></button>
+        <button type="button" role="tab" data-at="results" aria-selected="false" data-i="admResults"></button>
+        <button type="button" role="tab" data-at="certs" aria-selected="false" data-i="admCerts"></button>
+        <button type="button" role="tab" data-at="courses" aria-selected="false" data-i="admCourses"></button>
+      </div>
+      <div class="card table-card"><div class="scroll" id="admTable"></div></div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="container foot-in">
+    <a href="#home" class="logo"><span class="logo-mark">&lt;/&gt;</span><span>IT&nbsp;Academy</span></a>
+    <p class="muted" data-i="footText"></p>
+    <p class="muted">© <span id="year"></span> IT Academy</p>
+  </div>
+</footer>
+
+<!-- ======================= ОКНА ======================= -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button type="button" class="modal-close" data-close aria-label="×"><svg class="ic"><use href="#i-x"/></svg></button>
+    <div class="tabs small" role="tablist">
+      <button type="button" role="tab" data-auth="in" aria-selected="true" data-i="login"></button>
+      <button type="button" role="tab" data-auth="up" aria-selected="false" data-i="signup"></button>
+    </div>
+    <h3 id="authTitle"></h3>
+    <form id="authForm" novalidate>
+      <div class="fields-2 up-only">
+        <label><span data-i="fFirst"></span><input id="aFirst" autocomplete="given-name" maxlength="60"></label>
+        <label><span data-i="fLast"></span><input id="aLast" autocomplete="family-name" maxlength="60"></label>
+      </div>
+      <label><span data-i="fEmail"></span><input id="aEmail" type="email" autocomplete="email" required></label>
+      <label><span data-i="fPass"></span><input id="aPass" type="password" autocomplete="current-password" required minlength="6"></label>
+      <label class="up-only"><span data-i="fCourse"></span><select id="aCourse" class="select"></select></label>
+      <p class="err" id="aErr" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg btn-block" id="aSubmit"></button>
+      <p class="hint" id="aDemo" hidden></p>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="regModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="regTitle">
+    <button type="button" class="modal-close" data-close aria-label="×"><svg class="ic"><use href="#i-x"/></svg></button>
+    <h3 id="regTitle" data-i="regTitle"></h3>
+    <p class="m-desc" data-i="regSub"></p>
+    <form id="regForm" novalidate>
+      <div class="fields-2">
+        <label><span data-i="fFirst"></span><input id="firstName" autocomplete="given-name" required maxlength="60"></label>
+        <label><span data-i="fLast"></span><input id="lastName" autocomplete="family-name" required maxlength="60"></label>
+        <label><span data-i="fEmail"></span><input id="email" type="email" autocomplete="email" required></label>
+        <label><span data-i="fPhone"></span><input id="phone" type="tel" autocomplete="tel" required placeholder="+7 7__ ___ __ __"></label>
+        <label><span data-i="fCourse"></span><select id="course" class="select" required></select></label>
+        <label><span data-i="fPlan"></span><select id="plan" class="select" required></select></label>
+      </div>
+      <label><span data-i="fComment"></span><textarea id="comment" rows="3" maxlength="1000"></textarea></label>
+      <label class="check"><input type="checkbox" id="agree" required><span data-i="fAgree"></span></label>
+      <p class="err" id="regErr" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg btn-block" data-i="regSend"></button>
+    </form>
+    <div id="regDone" class="done" hidden>
+      <div class="done-ic"><svg class="ic"><use href="#i-check"/></svg></div>
+      <h3 data-i="regDoneT"></h3><p data-i="regDoneS"></p>
+      <button type="button" class="btn btn-ghost" id="regReset" data-i="regAgain"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button type="button" class="modal-close" data-close aria-label="×"><svg class="ic"><use href="#i-x"/></svg></button>
+    <div class="m-head"><div class="course-icon" id="mIcon"></div><div><h3 id="mTitle"></h3><p class="muted" id="mMeta"></p></div></div>
+    <p class="m-desc" id="mDesc"></p>
+    <h4 data-i="program"></h4>
+    <ol class="lessons" id="mLessons"></ol>
+    <div class="m-actions"><button type="button" class="btn btn-primary btn-lg" id="mEnroll" data-i="enroll"></button><button type="button" class="btn btn-ghost btn-lg" data-close data-i="close"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="lessonModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="lTitle">
+    <button type="button" class="modal-close" data-close aria-label="×"><svg class="ic"><use href="#i-x"/></svg></button>
+    <span class="tag-free" id="lTag"></span>
+    <h3 id="lTitle"></h3>
+    <p class="m-desc" id="lTheory"></p>
+    <pre class="lesson-code" id="lCode"></pre>
+    <h4 id="lQ"></h4>
+    <div class="opts" id="lOpts"></div>
+    <p class="l-result" id="lRes" role="status" aria-live="polite"></p>
+    <div class="m-actions"><button type="button" class="btn btn-primary btn-lg" id="lNext"></button><button type="button" class="btn btn-ghost btn-lg" data-close data-i="close"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="certModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-dialog wide" role="dialog" aria-modal="true" aria-labelledby="certTitle">
+    <button type="button" class="modal-close" data-close aria-label="×"><svg class="ic"><use href="#i-x"/></svg></button>
+    <h3 id="certTitle" data-i="certificate"></h3>
+    <canvas id="certCanvas" width="1600" height="1130" class="cert-canvas"></canvas>
+    <div class="m-actions"><button type="button" class="btn btn-primary btn-lg" id="certPdf"><svg class="ic"><use href="#i-download"/></svg><span data-i="certPdf"></span></button><button type="button" class="btn btn-ghost btn-lg" data-close data-i="close"></button></div>
+  </div>
+</div>
+
+<div class="modal" id="infoModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <button type="button" class="modal-close" data-close aria-label="×"><svg class="ic"><use href="#i-x"/></svg></button>
+    <h3 id="infoTitle" data-i="demoTitle"></h3>
+    <div class="m-desc" id="infoBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* =====================================================================
+   IT Academy — настройки
+   1) Вставьте сюда Project URL и anon (publishable) key из Supabase:
+      Supabase → Project Settings → API.
+   2) НИКОГДА не вставляйте сюда service_role key.
+   Пока поля пустые, сайт работает в демо-режиме (данные только в этом браузере).
+   ===================================================================== */
+window.ITA_CONFIG = {
+  SUPABASE_URL: '',        // например: 'https://abcdxyz.supabase.co'
+  SUPABASE_ANON_KEY: '',   // длинная строка, начинается с 'eyJ…' или 'sb_publishable_…'
+
+  // Контакты школы — замените на свои
+  CONTACTS: {
+    phone: '+7 700 000 00 00',
+    email: 'info@itacademy.kz',
+    address: { ru: 'Алматы, Казахстан', kk: 'Алматы, Қазақстан', en: 'Almaty, Kazakhstan' },
+    hours: { ru: 'Пн–Сб, 10:00–20:00', kk: 'Дс–Сн, 10:00–20:00', en: 'Mon–Sat, 10:00–20:00' }
+  }
+};
+
+</script>
+<script>
+/* IT Academy — содержимое: курсы, уроки, тесты, тарифы, FAQ */
+(() => {
+  const L = (ru, kk, en) => ({ ru, kk, en });
+
+  /* ---------- Курсы ---------- */
+  const COURSES = [
+    { id: 'html', title: 'HTML & CSS', icon: 'code', grad: ['#f97316', '#ec4899'], level: 'beginner', months: 2, cat: 'front', price: 15000,
+      desc: L('Вёрстка сайтов с нуля: структура страницы, стили, Flexbox, Grid и адаптивность.',
+              'Сайтты нөлден жасау: бет құрылымы, стильдер, Flexbox, Grid және бейімділік.',
+              'Build websites from scratch: page structure, styles, Flexbox, Grid and responsive design.') },
+    { id: 'js', title: 'JavaScript', icon: 'zap', grad: ['#facc15', '#f97316'], level: 'beginner', months: 3, cat: 'front', price: 20000,
+      desc: L('Логика и интерактив: переменные, функции, массивы, DOM, события и асинхронность.',
+              'Логика және интерактив: айнымалылар, функциялар, массивтер, DOM, оқиғалар.',
+              'Logic and interactivity: variables, functions, arrays, the DOM, events and async code.') },
+    { id: 'java', title: 'Java', icon: 'cup', grad: ['#ef4444', '#f97316'], level: 'middle', months: 4, cat: 'back', price: 25000,
+      desc: L('ООП, коллекции, исключения и основы backend-разработки на Java.',
+              'ООП, коллекциялар, ерекшеліктер және Java-да backend негіздері.',
+              'OOP, collections, exceptions and backend fundamentals in Java.') },
+    { id: 'cpp', title: 'C++', icon: 'cpu', grad: ['#6366f1', '#22d3ee'], level: 'middle', months: 4, cat: 'back', price: 25000,
+      desc: L('Алгоритмы, указатели, память и олимпиадное программирование на C++.',
+              'Алгоритмдер, көрсеткіштер, жад және C++ тіліндегі олимпиадалық бағдарламалау.',
+              'Algorithms, pointers, memory and competitive programming in C++.') },
+    { id: 'python', title: 'Python', icon: 'terminal', grad: ['#22d3ee', '#34d399'], level: 'beginner', months: 3, cat: 'back', price: 20000,
+      desc: L('Самый понятный первый язык: основы, функции, файлы, автоматизация и анализ данных.',
+              'Ең түсінікті алғашқы тіл: негіздер, функциялар, файлдар, автоматтандыру.',
+              'The friendliest first language: basics, functions, files, automation and data.') },
+    { id: 'web', title: 'Web Development', icon: 'globe', grad: ['#a855f7', '#6366f1'], level: 'middle', months: 6, cat: 'full', price: 30000,
+      desc: L('Full-stack: HTML, CSS, JavaScript, API, базы данных и деплой собственного проекта.',
+              'Full-stack: HTML, CSS, JavaScript, API, дерекқорлар және жобаны жариялау.',
+              'Full-stack: HTML, CSS, JavaScript, APIs, databases and deploying your own project.') }
+  ];
+
+  /* ---------- Тарифы (цена = цена курса × коэффициент) ---------- */
+  const PLANS = [
+    { id: 'start', name: 'START', k: 1,
+      feats: [L('Видеоуроки и конспекты', 'Бейнесабақтар мен конспектілер', 'Video lessons and notes'),
+              L('Практические задания', 'Практикалық тапсырмалар', 'Hands-on tasks'),
+              L('Тесты и автопроверка', 'Тесттер және автотексеру', 'Tests with auto-check'),
+              L('Общий чат курса', 'Курстың ортақ чаты', 'Course group chat')] },
+    { id: 'pro', name: 'PRO', k: 1.5, hot: true,
+      feats: [L('Всё из START', 'START-тағының бәрі', 'Everything in START'),
+              L('Ментор и код-ревью', 'Ментор және код-ревью', 'Mentor and code review'),
+              L('Именной сертификат', 'Аты-жөні жазылған сертификат', 'Personal certificate'),
+              L('Проект в портфолио', 'Портфолиоға жоба', 'Portfolio project')] },
+    { id: 'premium', name: 'PREMIUM', k: 2.2,
+      feats: [L('Всё из PRO', 'PRO-ның бәрі', 'Everything in PRO'),
+              L('Личные созвоны 1:1 каждую неделю', 'Апта сайын жеке 1:1 кездесу', 'Weekly 1:1 calls'),
+              L('Индивидуальный план обучения', 'Жеке оқу жоспары', 'Personal learning plan'),
+              L('Подготовка к собеседованию', 'Сұхбатқа дайындық', 'Interview preparation')] }
+  ];
+
+  /* ---------- Уроки курсов (первый урок каждого курса — бесплатный) ---------- */
+  const Q = {
+    out: L('Что выведет этот код?', 'Бұл код нені шығарады?', 'What will this code output?'),
+    h1: L('Какой тег создаёт самый крупный заголовок?', 'Қай тег ең үлкен тақырыпты жасайды?', 'Which tag creates the largest heading?'),
+    lang: L('Какой язык используется в этом коде?', 'Бұл кодта қай тіл қолданылған?', 'Which language is used in this code?')
+  };
+  const LESSONS = {
+    html: [
+      { t: L('Структура страницы', 'Бет құрылымы', 'Page structure'),
+        th: L('HTML описывает структуру: заголовки h1–h6, абзацы p, ссылки a.', 'HTML құрылымды сипаттайды: h1–h6 тақырыптар, p абзацтар, a сілтемелер.', 'HTML describes structure: headings h1–h6, paragraphs p, links a.'),
+        c: '<h1>IT Academy</h1>\n<p>IT Academy</p>', q: Q.h1, o: ['<h1>', '<h6>', '<p>'], a: 0 },
+      { t: L('Ссылки и изображения', 'Сілтемелер мен суреттер', 'Links and images'),
+        th: L('Адрес картинки задаёт атрибут src, адрес ссылки — href.', 'Сурет мекенжайын src, сілтеме мекенжайын href береді.', 'An image address goes in src, a link address in href.'),
+        c: '<img ___="logo.png" alt="Logo">', q: L('Какой атрибут нужно вставить вместо ___?', '___ орнына қай атрибут қою керек?', 'Which attribute goes in place of ___?'), o: ['href', 'src', 'link'], a: 1 },
+      { t: L('CSS-селекторы', 'CSS селекторлары', 'CSS selectors'),
+        th: L('Точка — селектор класса, решётка — селектор id.', 'Нүкте — класс селекторы, тор белгісі — id селекторы.', 'A dot selects a class, a hash selects an id.'),
+        c: '.title { color: cyan; }', q: L('Какой элемент станет голубым?', 'Қай элемент көгілдір болады?', 'Which element turns cyan?'), o: ['<h2 id="title">', '<h2 class="title">', '<title>'], a: 1 },
+      { t: L('Flexbox', 'Flexbox', 'Flexbox'),
+        th: L('justify-content выравнивает элементы по главной оси flex-контейнера.', 'justify-content элементтерді flex-контейнердің негізгі осі бойымен туралайды.', 'justify-content aligns items along the main axis of a flex container.'),
+        c: '.box {\n  display: flex;\n  justify-content: center;\n}', q: L('Где окажутся элементы внутри .box?', '.box ішіндегі элементтер қайда болады?', 'Where will the items inside .box end up?'), o: ['Слева / Сол жақта / Left', 'По центру / Ортада / Center', 'Справа / Оң жақта / Right'], a: 1 }
+    ],
+    js: [
+      { t: L('Переменные', 'Айнымалылар', 'Variables'),
+        th: L('let объявляет переменную, console.log выводит значение в консоль.', 'let айнымалы жариялайды, console.log мәнді консольге шығарады.', 'let declares a variable, console.log prints a value.'),
+        c: 'let a = 2;\nlet b = 3;\nconsole.log(a + b);', q: Q.out, o: ['5', '23', 'a + b'], a: 0 },
+      { t: L('Условия', 'Шарттар', 'Conditions'),
+        th: L('if выполняет блок, только когда условие истинно.', 'if шарт ақиқат болғанда ғана блокты орындайды.', 'if runs a block only when the condition is true.'),
+        c: 'let age = 17;\nif (age >= 18) console.log("adult");\nelse console.log("teen");', q: Q.out, o: ['adult', 'teen', 'undefined'], a: 1 },
+      { t: L('Массивы', 'Массивтер', 'Arrays'),
+        th: L('map создаёт новый массив, применяя функцию к каждому элементу.', 'map әр элементке функция қолданып, жаңа массив жасайды.', 'map builds a new array by applying a function to each item.'),
+        c: 'const n = [1, 2, 3].map(x => x * 10);\nconsole.log(n[2]);', q: Q.out, o: ['3', '30', '[10,20,30]'], a: 1 },
+      { t: L('Функции', 'Функциялар', 'Functions'),
+        th: L('return возвращает результат функции.', 'return функцияның нәтижесін қайтарады.', 'return gives back the function result.'),
+        c: 'function sq(n) {\n  return n * n;\n}\nconsole.log(sq(4));', q: Q.out, o: ['8', '16', '44'], a: 1 }
+    ],
+    java: [
+      { t: L('Переменные и типы', 'Айнымалылар мен типтер', 'Variables and types'),
+        th: L('int хранит целые числа, println выводит строку.', 'int бүтін сандарды сақтайды, println жолды шығарады.', 'int stores whole numbers, println prints a line.'),
+        c: 'int x = 4;\nx = x * 2;\nSystem.out.println(x);', q: Q.out, o: ['4', '8', '42'], a: 1 },
+      { t: L('Целочисленное деление', 'Бүтін бөлу', 'Integer division'),
+        th: L('Деление двух int отбрасывает дробную часть.', 'Екі int бөлгенде бөлшек бөлігі алынып тасталады.', 'Dividing two ints drops the fraction.'),
+        c: 'int a = 7 / 2;\nSystem.out.println(a);', q: Q.out, o: ['3.5', '3', '4'], a: 1 },
+      { t: L('Циклы', 'Циклдер', 'Loops'),
+        th: L('for повторяет блок, пока условие истинно.', 'for шарт ақиқат болғанша блокты қайталайды.', 'for repeats a block while the condition holds.'),
+        c: 'int s = 0;\nfor (int i = 1; i <= 3; i++) s += i;\nSystem.out.println(s);', q: Q.out, o: ['3', '6', '123'], a: 1 },
+      { t: L('Строки', 'Жолдар', 'Strings'),
+        th: L('Строки сравнивают методом equals, а не оператором ==.', 'Жолдарды == емес, equals әдісімен салыстырады.', 'Compare strings with equals, not ==.'),
+        c: 'String a = "hi";\nString b = new String("hi");\nSystem.out.println(a.equals(b));', q: Q.out, o: ['true', 'false', 'hi'], a: 0 }
+    ],
+    cpp: [
+      { t: L('Остаток от деления', 'Бөлудің қалдығы', 'Remainder'),
+        th: L('Оператор % возвращает остаток от деления.', '% операторы бөлудің қалдығын қайтарады.', 'The % operator returns the remainder.'),
+        c: 'int a = 10;\nint b = 3;\ncout << a % b;', q: Q.out, o: ['3', '1', '0'], a: 1 },
+      { t: L('Инкремент', 'Инкремент', 'Increment'),
+        th: L('x++ увеличивает переменную на 1.', 'x++ айнымалыны 1-ге арттырады.', 'x++ increases a variable by 1.'),
+        c: 'int x = 5;\nx++;\ncout << x;', q: Q.out, o: ['5', '6', '51'], a: 1 },
+      { t: L('Циклы', 'Циклдер', 'Loops'),
+        th: L('cout печатает значения подряд, без пробелов.', 'cout мәндерді бос орынсыз қатар шығарады.', 'cout prints values back to back, without spaces.'),
+        c: 'for (int i = 0; i < 3; i++)\n  cout << i;', q: Q.out, o: ['012', '123', '0 1 2'], a: 0 },
+      { t: L('Указатели', 'Көрсеткіштер', 'Pointers'),
+        th: L('& берёт адрес, * получает значение по адресу.', '& мекенжайды алады, * мекенжай бойынша мәнді алады.', '& takes an address, * reads the value at an address.'),
+        c: 'int v = 9;\nint* p = &v;\ncout << *p;', q: Q.out, o: ['адрес / мекенжай / address', '9', '0'], a: 1 }
+    ],
+    python: [
+      { t: L('Цикл for', 'for циклі', 'The for loop'),
+        th: L('range(3) даёт числа 0, 1, 2.', 'range(3) 0, 1, 2 сандарын береді.', 'range(3) yields 0, 1, 2.'),
+        c: 'for i in range(3):\n    print(i)', q: Q.out, o: ['0 1 2', '1 2 3', '0 1 2 3'], a: 0 },
+      { t: L('Строки', 'Жолдар', 'Strings'),
+        th: L('Строку можно умножить на число — она повторится.', 'Жолды санға көбейтсе, ол қайталанады.', 'Multiplying a string by a number repeats it.'),
+        c: 'print("Hi" * 3)', q: Q.out, o: ['Hi3', 'HiHiHi', 'Ошибка / Қате / Error'], a: 1 },
+      { t: L('Списки', 'Тізімдер', 'Lists'),
+        th: L('Индекс -1 обращается к последнему элементу.', '-1 индексі соңғы элементке жүгінеді.', 'Index -1 refers to the last item.'),
+        c: 'nums = [4, 8, 15]\nprint(nums[-1])', q: Q.out, o: ['4', '15', '-1'], a: 1 },
+      { t: L('Функции', 'Функциялар', 'Functions'),
+        th: L('def объявляет функцию, return возвращает результат.', 'def функцияны жариялайды, return нәтижені қайтарады.', 'def declares a function, return gives the result.'),
+        c: 'def add(a, b=2):\n    return a + b\n\nprint(add(5))', q: Q.out, o: ['5', '7', 'None'], a: 1 }
+    ],
+    web: [
+      { t: L('Языки веба', 'Веб тілдері', 'Languages of the web'),
+        th: L('HTML — структура, CSS — оформление, JavaScript — поведение.', 'HTML — құрылым, CSS — безендіру, JavaScript — әрекет.', 'HTML is structure, CSS is style, JavaScript is behaviour.'),
+        c: "document.querySelector('button')\n  .addEventListener('click', run);", q: Q.lang, o: ['HTML', 'CSS', 'JavaScript'], a: 2 },
+      { t: L('HTTP-запросы', 'HTTP сұраулары', 'HTTP requests'),
+        th: L('GET получает данные, POST отправляет новые.', 'GET деректерді алады, POST жаңасын жібереді.', 'GET fetches data, POST sends new data.'),
+        c: "fetch('/api/courses', { method: '___' })\n// хотим ПОЛУЧИТЬ список курсов", q: L('Какой метод нужен вместо ___?', '___ орнына қай әдіс керек?', 'Which method goes in place of ___?'), o: ['GET', 'POST', 'DELETE'], a: 0 },
+      { t: L('JSON', 'JSON', 'JSON'),
+        th: L('JSON.parse превращает строку в объект.', 'JSON.parse жолды объектіге айналдырады.', 'JSON.parse turns a string into an object.'),
+        c: "const u = JSON.parse('{\"name\":\"Aru\",\"age\":19}');\nconsole.log(u.age + 1);", q: Q.out, o: ['191', '20', 'undefined'], a: 1 },
+      { t: L('Базы данных', 'Дерекқорлар', 'Databases'),
+        th: L('SQL-запрос SELECT читает строки из таблицы.', 'SELECT SQL сұрауы кестеден жолдарды оқиды.', 'A SQL SELECT reads rows from a table.'),
+        c: 'SELECT name FROM students\nWHERE course = \'web\';', q: L('Что делает этот запрос?', 'Бұл сұрау не істейді?', 'What does this query do?'),
+        o: ['Удаляет / Жояды / Deletes', 'Выбирает имена / Аттарды таңдайды / Selects names', 'Создаёт таблицу / Кесте жасайды / Creates a table'], a: 1 }
+    ]
+  };
+
+  /* ---------- Банки вопросов для тестов (по 10 на направление, 4 варианта) ---------- */
+  const T = (q, o, a, c) => ({ q, o, a, c });
+  const BANK = {
+    html: [
+      T(L('Какой тег создаёт самый крупный заголовок?', 'Қай тег ең үлкен тақырыпты жасайды?', 'Which tag makes the largest heading?'), ['<h6>', '<h1>', '<head>', '<header>'], 1),
+      T(L('Какой атрибут задаёт адрес ссылки?', 'Сілтеме мекенжайын қай атрибут береді?', 'Which attribute sets a link address?'), ['src', 'href', 'link', 'url'], 1),
+      T(L('Каким тегом вставляют изображение?', 'Суретті қай тегпен қояды?', 'Which tag inserts an image?'), ['<image>', '<pic>', '<img>', '<src>'], 2),
+      T(L('Какой тег создаёт нумерованный список?', 'Нөмірленген тізімді қай тег жасайды?', 'Which tag creates a numbered list?'), ['<ul>', '<ol>', '<li>', '<dl>'], 1),
+      T(L('Для чего нужен атрибут alt у <img>?', '<img> тегіндегі alt не үшін керек?', 'What is the alt attribute of <img> for?'),
+        [L('Размер картинки', 'Сурет өлшемі', 'Image size'), L('Альтернативный текст', 'Балама мәтін', 'Alternative text'), L('Ссылка', 'Сілтеме', 'A link'), L('Рамка', 'Жиек', 'A border')], 1),
+      T(L('Какой тег задаёт строку таблицы?', 'Кесте жолын қай тег береді?', 'Which tag defines a table row?'), ['<td>', '<th>', '<tr>', '<table>'], 2),
+      T(L('Какой тег создаёт поле ввода?', 'Енгізу өрісін қай тег жасайды?', 'Which tag creates an input field?'), ['<input>', '<enter>', '<field>', '<type>'], 0),
+      T(L('Что делает тег <br>?', '<br> тегі не істейді?', 'What does <br> do?'),
+        [L('Жирный текст', 'Қалың мәтін', 'Bold text'), L('Перенос строки', 'Жаңа жолға көшіру', 'Line break'), L('Линию', 'Сызық', 'A line'), L('Абзац', 'Абзац', 'A paragraph')], 1),
+      T(L('Какой семантический тег используют для меню навигации?', 'Навигация мәзіріне қай семантикалық тег қолданылады?', 'Which semantic tag is used for navigation?'), ['<div>', '<span>', '<nav>', '<b>'], 2),
+      T(L('Что означает <!DOCTYPE html>?', '<!DOCTYPE html> нені білдіреді?', 'What does <!DOCTYPE html> mean?'),
+        [L('Подключение CSS', 'CSS қосу', 'Linking CSS'), L('Документ HTML5', 'HTML5 құжаты', 'An HTML5 document'), L('Кодировку', 'Кодтау', 'The encoding'), L('Язык страницы', 'Бет тілі', 'The page language')], 1)
+    ],
+    css: [
+      T(L('Какое свойство меняет цвет текста?', 'Мәтін түсін қай қасиет өзгертеді?', 'Which property changes text colour?'), ['font-color', 'text-color', 'color', 'background'], 2),
+      T(L('Как выбрать элемент с id="main"?', 'id="main" элементін қалай таңдайды?', 'How do you select the element with id="main"?'), ['.main', '#main', 'main', '*main'], 1),
+      T(L('Как выбрать элементы с классом box?', 'box класы бар элементтерді қалай таңдайды?', 'How do you select elements with class box?'), ['#box', '.box', 'box', '@box'], 1),
+      T(L('Какое свойство задаёт внешний отступ?', 'Сыртқы шегіністі қай қасиет береді?', 'Which property sets the outer spacing?'), ['padding', 'margin', 'border', 'gap'], 1),
+      T(L('padding — это…', 'padding — бұл…', 'padding is…'),
+        [L('внешний отступ', 'сыртқы шегініс', 'outer spacing'), L('внутренний отступ', 'ішкі шегініс', 'inner spacing'), L('рамка', 'жиек', 'a border'), L('тень', 'көлеңке', 'a shadow')], 1),
+      T(L('Как сделать текст жирным?', 'Мәтінді қалай қалың қылады?', 'How do you make text bold?'), ['font-style: bold', 'font-weight: bold', 'text-bold: yes', 'font-size: bold'], 1),
+      T(L('Какое значение position закрепляет элемент при прокрутке?', 'Қай position мәні элементті айналдырғанда бекітеді?', 'Which position value pins an element while scrolling?'), ['static', 'relative', 'fixed', 'inherit'], 2),
+      T(L('Какая единица считается от размера шрифта корневого элемента?', 'Қай бірлік түбір элементінің қаріп өлшемінен есептеледі?', 'Which unit is relative to the root font size?'), ['px', 'rem', 'vh', '%'], 1),
+      T(L('Какое свойство выравнивает элементы по главной оси flex?', 'Flex негізгі осі бойынша қай қасиет туралайды?', 'Which property aligns flex items on the main axis?'), ['align-items', 'justify-content', 'flex-wrap', 'order'], 1),
+      T(L('С чего начинается медиазапрос?', 'Медиа-сұрау немен басталады?', 'How does a media query start?'), ['@media', '@screen', '#media', 'media()'], 0)
+    ],
+    js: [
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['number', 'string', 'int', 'object'], 0, 'console.log(typeof 42);'),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['4', '22', 'NaN', 'Error'], 1, 'console.log("2" + 2);'),
+      T(L('Каким словом объявляют константу?', 'Тұрақтыны қай сөзбен жариялайды?', 'Which keyword declares a constant?'), ['var', 'let', 'const', 'static'], 2),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['2', '3', '4', 'undefined'], 1, 'console.log([1, 2, 3].length);'),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['true', 'false', 'undefined', 'Error'], 1, 'console.log(3 === "3");'),
+      T(L('Какой метод добавляет элемент в конец массива?', 'Қай әдіс массив соңына элемент қосады?', 'Which method adds an item to the end of an array?'), ['pop()', 'push()', 'shift()', 'add()'], 1),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['true', 'false', '0', 'null'], 1, 'console.log(Boolean(0));'),
+      T(L('Что вернёт выражение?', 'Өрнек нені қайтарады?', 'What does the expression return?'), ['[1, 2, 3]', '[2, 4, 6]', '6', '[1, 4, 9]'], 1, '[1, 2, 3].map(x => x * 2)'),
+      T(L('Как найти первый элемент по CSS-селектору?', 'CSS селекторы бойынша бірінші элементті қалай табады?', 'How do you find the first element by CSS selector?'), ['document.getElement()', 'document.querySelector()', 'document.select()', 'document.find()'], 1),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['5', '3', '8', '53'], 2, 'let x = 5;\nx += 3;\nconsole.log(x);')
+    ],
+    python: [
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'double'>"], 1, 'print(type(3.5))'),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['4', '5', '6', 'hello'], 1, 'print(len("hello"))'),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['6', '8', '9', '5'], 1, 'print(2 ** 3)'),
+      T(L('Каким словом объявляют функцию?', 'Функцияны қай сөзбен жариялайды?', 'Which keyword declares a function?'), ['function', 'def', 'fun', 'func'], 1),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['1', '3', '-1', 'Error'], 1, 'print([1, 2, 3][-1])'),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['3.5', '3', '4', '1'], 1, 'print(7 // 2)'),
+      T(L('Каким символом начинается комментарий?', 'Түсініктеме қай таңбадан басталады?', 'Which symbol starts a comment?'), ['//', '#', '/*', '--'], 1),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['0 1 2 3', '1 2 3', '1 2 3 4', '0 1 2'], 1, 'for i in range(1, 4):\n    print(i, end=" ")'),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['Hi2', 'HiHi', 'Hi Hi', 'Error'], 1, 'print("Hi" * 2)'),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['a', '1', '"a": 1', 'Error'], 1, 'd = {"a": 1, "b": 2}\nprint(d["a"])')
+    ],
+    java: [
+      T(L('Как выглядит точка входа программы?', 'Бағдарламаның кіру нүктесі қандай?', 'What is the program entry point?'),
+        ['void start()', 'public static void main(String[] args)', 'function main()', 'int main()'], 1),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['3.5', '3', '4', '2'], 1, 'int x = 7 / 2;\nSystem.out.println(x);'),
+      T(L('Какой тип хранит текст?', 'Мәтінді қай тип сақтайды?', 'Which type stores text?'), ['str', 'String', 'Text', 'txt'], 1),
+      T(L('Как сравнить строки по содержимому?', 'Жолдарды мазмұны бойынша қалай салыстырады?', 'How do you compare strings by content?'), ['==', 'equals()', 'compare', 'same()'], 1),
+      T(L('Каким словом класс наследует другой класс?', 'Класс басқа класты қай сөзбен мұраланады?', 'Which keyword makes a class inherit another?'), ['implements', 'extends', 'inherits', 'super'], 1),
+      T(L('Как узнать размер массива arr?', 'arr массивінің өлшемін қалай білуге болады?', 'How do you get the size of array arr?'), ['arr.size()', 'arr.length', 'length(arr)', 'arr.count'], 1),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['1', '2', '3', 'Error'], 1, 'int[] a = {1, 2, 3};\nSystem.out.println(a[1]);'),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['3', '1', '0', '3.33'], 1, 'System.out.println(10 % 3);'),
+      T(L('Какой модификатор открывает доступ только внутри класса?', 'Қай модификатор тек класс ішінде рұқсат береді?', 'Which modifier allows access only inside the class?'), ['public', 'protected', 'private', 'static'], 2),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['true', 'false', '5 > 3', '1'], 0, 'boolean b = 5 > 3;\nSystem.out.println(b);')
+    ],
+    cpp: [
+      T(L('Чем выводят данные в консоль?', 'Консольге деректерді немен шығарады?', 'What prints to the console?'), ['print', 'cout', 'cin', 'echo'], 1),
+      T(L('Как подключить библиотеку ввода-вывода?', 'Енгізу-шығару кітапханасын қалай қосады?', 'How do you include the I/O library?'), ['import iostream', '#include <iostream>', 'using iostream', '#import <io>'], 1),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['3.33', '3', '1', '4'], 1, 'int a = 10, b = 3;\ncout << a / b;'),
+      T(L('Какой оператор возвращает адрес переменной?', 'Қай оператор айнымалының мекенжайын қайтарады?', 'Which operator returns a variable address?'), ['*', '&', '#', '@'], 1),
+      T(L('Чем заканчивается инструкция в C++?', 'C++ тіліндегі нұсқаулық немен аяқталады?', 'What ends a statement in C++?'), ['.', ':', ';', ','], 2),
+      T(L('Чем читают ввод с клавиатуры?', 'Пернетақтадан енгізуді немен оқиды?', 'What reads keyboard input?'), ['cout', 'cin', 'read', 'scan'], 1),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['5', '6', '4', '55'], 1, 'int x = 5;\nx++;\ncout << x;'),
+      T(L('Какой тип хранит один символ?', 'Бір таңбаны қай тип сақтайды?', 'Which type stores one character?'), ['string', 'char', 'int', 'bool'], 1),
+      T(L('Как объявить указатель на int?', 'int-ке көрсеткішті қалай жариялайды?', 'How do you declare a pointer to int?'), ['int& p;', 'int* p;', 'ptr int p;', 'int p*;'], 1),
+      T(L('Что выведет код?', 'Код нені шығарады?', 'What is printed?'), ['123', '012', '0 1 2', '0123'], 1, 'for (int i = 0; i < 3; i++)\n  cout << i;')
+    ]
+  };
+
+  /* Итоговый тест курса: из каких банков берутся вопросы */
+  const FINAL = { html: ['html', 'css'], js: ['js'], java: ['java'], cpp: ['cpp'], python: ['python'], web: ['html', 'css', 'js'] };
+  const TOPICS = [
+    { id: 'html', name: 'HTML' }, { id: 'css', name: 'CSS' }, { id: 'js', name: 'JavaScript' },
+    { id: 'python', name: 'Python' }, { id: 'java', name: 'Java' }, { id: 'cpp', name: 'C++' }
+  ];
+
+  const FAQ = [
+    L(['Нужен ли опыт программирования?', 'Нет. Курсы HTML & CSS, Python и JavaScript рассчитаны на новичков. Начните с бесплатного урока и посмотрите, подходит ли вам формат.'],
+      ['Бағдарламалау тәжірибесі керек пе?', 'Жоқ. HTML & CSS, Python және JavaScript курстары жаңадан бастаушыларға арналған. Тегін сабақтан бастап көріңіз.'],
+      ['Do I need programming experience?', 'No. HTML & CSS, Python and JavaScript are built for beginners. Start with a free lesson and see if the format suits you.']),
+    L(['Первый месяц действительно бесплатный?', 'Да. Оставьте заявку — первый месяц любого тарифа вы учитесь бесплатно, оплата начинается со второго месяца.'],
+      ['Алғашқы ай шынымен тегін бе?', 'Иә. Өтінім қалдырыңыз — кез келген тарифтің алғашқы айы тегін, төлем екінші айдан басталады.'],
+      ['Is the first month really free?', 'Yes. Leave a request — the first month of any plan is free, payment starts from the second month.']),
+    L(['Как получить сертификат?', 'Пройдите итоговый тест курса в разделе «Проверка знаний» и наберите не менее 80%. Сертификат появится в личном кабинете, его можно скачать в PDF.'],
+      ['Сертификатты қалай алуға болады?', '«Білімді тексеру» бөлімінде курстың қорытынды тестін кемінде 80% нәтижемен тапсырыңыз. Сертификат жеке кабинетте пайда болады, оны PDF етіп жүктеуге болады.'],
+      ['How do I get a certificate?', 'Pass the final course test in "Knowledge check" with at least 80%. The certificate appears in your dashboard and can be downloaded as a PDF.']),
+    L(['Можно ли сменить курс или тариф?', 'Да, курс можно сменить в профиле личного кабинета, тариф — по заявке менеджеру в любой момент.'],
+      ['Курсты немесе тарифті ауыстыруға бола ма?', 'Иә, курсты жеке кабинеттегі профильде, тарифті менеджерге өтінім арқылы кез келген уақытта ауыстыруға болады.'],
+      ['Can I switch course or plan?', 'Yes, change the course in your dashboard profile and the plan any time by request to a manager.']),
+    L(['Где проходят занятия?', 'Полностью онлайн: уроки, задания, редактор кода и тесты работают прямо на сайте, с компьютера и телефона.'],
+      ['Сабақтар қайда өтеді?', 'Толығымен онлайн: сабақтар, тапсырмалар, код редакторы және тесттер сайттың өзінде, компьютерден де, телефоннан да жұмыс істейді.'],
+      ['Where are classes held?', 'Fully online: lessons, tasks, the code editor and tests work right on the site, on desktop and phone.']),
+    L(['Сколько времени нужно на обучение?', 'От 2 месяцев (HTML & CSS) до 6 месяцев (Web Development) при занятиях 5–7 часов в неделю.'],
+      ['Оқуға қанша уақыт керек?', 'Аптасына 5–7 сағат оқығанда 2 айдан (HTML & CSS) 6 айға дейін (Web Development).'],
+      ['How long does it take?', 'From 2 months (HTML & CSS) to 6 months (Web Development) at 5–7 hours a week.'])
+  ];
+
+  window.ITA_DATA = { COURSES, PLANS, LESSONS, BANK, FINAL, TOPICS, FAQ };
+})();
+
+</script>
+<script>
+/* IT Academy — тексты интерфейса на русском, казахском и английском */
+window.ITA_I18N = {
+  ru: {
+    loading: 'Загрузка…', demoBar: 'Демо-режим: Supabase не подключён, данные хранятся только в этом браузере.', demoMore: 'Как подключить?',
+    demoTitle: 'Демо-режим',
+    demoBody: '<p>Сайт работает, но без сервера: аккаунты, заявки и прогресс сохраняются только в этом браузере.</p><p style="margin-top:10px">Чтобы данные хранились в облаке и админ-панель была защищена базой данных, подключите Supabase: вставьте Project URL и anon key в файл <b>js/config.js</b> и выполните <b>supabase/schema.sql</b>. Подробно — в README.md.</p><p style="margin-top:10px">Демо-администратор: <b>admin@itacademy.demo</b> / <b>Admin123!</b></p>',
+    navCourses: 'Курсы', navFree: 'Бесплатно', navEditor: 'Редактор', navTests: 'Тесты', navPricing: 'Тарифы', navFaq: 'FAQ', navContacts: 'Контакты',
+    notifTitle: 'Уведомления', notifEmpty: 'Пока нет уведомлений', login: 'Войти', signup: 'Регистрация', cabinet: 'Личный кабинет', adminPanel: 'Панель администратора', logout: 'Выйти',
+    heroPill: 'Набор открыт · первый месяц бесплатно', heroTitle: 'Стань программистом с IT Academy',
+    heroSub: 'Онлайн-школа программирования: 6 курсов, практика в браузере, тесты с автопроверкой и именной сертификат.',
+    heroCta: 'Записаться на курс', heroFree: 'Бесплатный урок', stCourses: 'курсов', stQuestions: 'вопросов в тестах', stFreeMonth: 'месяц бесплатно', stCert: 'для сертификата',
+    fcCert: 'Сертификат выдан', fcTask: 'Задание выполнено',
+    coursesTitle: 'Курсы', coursesSub: 'Выберите направление — от первой веб-страницы до full-stack разработки.', searchPh: 'Поиск курса…', noCourses: 'Ничего не найдено. Попробуйте другой запрос.',
+    catAll: 'Все', cat_front: 'Frontend', cat_back: 'Backend', cat_full: 'Full-stack', lvlAll: 'Любой уровень', lvl_beginner: 'С нуля', lvl_middle: 'Средний',
+    months: (n) => n + ' мес.', perMonth: '₸/мес', from: 'от', details: 'Подробнее', enroll: 'Записаться', noRating: 'нет оценок', lessonsN: (n) => n + ' урока', program: 'Программа курса',
+    fTitle: 'Бесплатные уроки и задания', fSub: 'Попробуйте обучение прямо сейчас: решите мини-задание по любому направлению — без регистрации.',
+    fTag: 'Бесплатно', fDesc: 'Мини-урок с практическим заданием. Около 2 минут.', fStart: 'Начать задание', locked: 'Для учеников',
+    ok: '✅ Верно! Отличное начало.', no: 'Пока неверно — попробуйте ещё раз.', nextLesson: 'Следующий урок', toCabinet: 'В личный кабинет', loginToSave: 'Войдите, чтобы сохранить прогресс',
+    edTitle: 'Онлайн-редактор кода', edSub: 'Пишите HTML, CSS и JavaScript и сразу смотрите результат. Код выполняется в изолированном окне.',
+    edAuto: 'Автозапуск', edRun: 'Запустить код', edClear: 'Очистить', edReset: 'Восстановить пример', edPreview: 'Результат', edSandbox: 'изолированный iframe', edConsole: 'Консоль',
+    tTitle: 'Проверка знаний', tSub: '10 вопросов, 4 варианта ответа. Наберите 80% в итоговом тесте курса — и получите сертификат.',
+    tFinals: 'Итоговые тесты курсов · сертификат', tTopics: 'Тренировочные тесты по направлениям', questions: 'вопросов', qExit: 'Выйти из теста', qNext: 'Дальше', qFinish: 'Результат', qOf: (a, b) => `Вопрос ${a} из ${b}`,
+    gradeExcellent: 'Отлично', gradeGood: 'Хорошо', gradeSat: 'Удовлетворительно', gradeFail: 'Не сдано', passed: 'Тест сдан', failed: 'Нужно 80%',
+    msgPass: 'Отличный результат! Сертификат уже ждёт вас.', msgPassGuest: 'Тест сдан! Войдите или зарегистрируйтесь, чтобы получить сертификат.', msgPassTopic: 'Отличный результат! Сертификат выдаётся за итоговый тест курса.',
+    msgFail: 'Повторите материал и попробуйте ещё раз — у вас получится.', getCert: 'Получить сертификат', retry: 'Пройти заново', otherTest: 'Другие тесты', finalTest: 'Итоговый тест',
+    pTitle: 'Тарифы', pSub: 'Цена зависит от курса. Первый месяц любого тарифа — бесплатно.', popular: 'Популярный', choose: 'Выбрать',
+    calcTitle: 'Калькулятор стоимости', calcMonths: 'Срок обучения', calcTotal: 'Итого к оплате', firstFree: 'Первый месяц бесплатно — экономия', fCourse: 'Курс', fPlan: 'Тариф',
+    whyTitle: 'Почему IT Academy',
+    why: [['rocket', 'Практика с первого дня', 'Каждый урок заканчивается заданием, а код вы пишете прямо в браузере.'], ['mentor', 'Менторы-практики', 'Код-ревью и ответы на вопросы от разработчиков из индустрии.'], ['award', 'Именной сертификат', 'С уникальным номером — подтверждение ваших знаний.'], ['chart', 'Прогресс в кабинете', 'Уроки, тесты и история обучения всегда под рукой.']],
+    rvTitle: 'Отзывы учеников', rvSub: 'Оценки курсов ставят сами ученики — рейтинг на карточках считается из этих отзывов.', rvLeave: 'Оставить отзыв', rvText: 'Ваш отзыв', send: 'Отправить',
+    rvLogin: 'Отзыв могут оставить только зарегистрированные ученики.', noReviews: 'Отзывов пока нет — станьте первым!',
+    faqTitle: 'Частые вопросы', ctTitle: 'Контакты', ctSub: 'Остались вопросы? Напишите нам — ответим в течение рабочего дня.', ctQuestion: 'Ваш вопрос',
+    ctPhone: 'Телефон', ctEmail: 'Email', ctAddr: 'Адрес', ctHours: 'Время работы',
+    fFirst: 'Имя', fLast: 'Фамилия', fEmail: 'Email', fPhone: 'Телефон', fPass: 'Пароль (мин. 6 символов)', fComment: 'Комментарий (необязательно)', fAgree: 'Согласен(на) на обработку персональных данных',
+    chooseCourse: 'Выберите курс', regTitle: 'Запись на курс', regSub: 'Оставьте заявку — первый месяц обучения бесплатно.', regSend: 'Отправить заявку',
+    regDoneT: 'Заявка отправлена!', regDoneS: 'Менеджер свяжется с вами в течение рабочего дня.', regAgain: 'Отправить ещё одну',
+    authIn: 'Вход в аккаунт', authUp: 'Создать аккаунт', close: 'Закрыть', save: 'Сохранить',
+    err_required: 'Заполните обязательные поля.', err_email: 'Введите корректный email.', err_phone: 'Введите телефон в формате +7 7XX XXX XX XX.', err_pass: 'Пароль — минимум 6 символов.',
+    err_agree: 'Нужно согласие на обработку данных.', err_rating: 'Поставьте оценку.', err_text: 'Отзыв — от 5 символов.', err_login: 'Неверный email или пароль.', err_exists: 'Такой email уже зарегистрирован.', err_net: 'Ошибка сервера. Попробуйте ещё раз.',
+    confirmEmail: 'Мы отправили письмо для подтверждения. Подтвердите email и войдите.',
+    toastApp: 'Заявка отправлена', toastQ: 'Вопрос отправлен — ответим на email', toastSaved: 'Профиль сохранён', toastReview: 'Спасибо за отзыв!', toastLesson: 'Урок пройден', toastTest: 'Результат теста сохранён',
+    toastCert: 'Сертификат выдан', toastWelcome: (n) => `Добро пожаловать, ${n}!`, toastLogout: 'Вы вышли из аккаунта',
+    nLesson: (c, l) => `Урок «${l}» курса ${c} пройден`, nTest: (c, p) => `Тест «${c}»: ${p}%`, nCert: (c) => `Получен сертификат: ${c}`, nApp: (c) => `Заявка на курс ${c} отправлена`, nWelcome: 'Аккаунт создан. Начните с первого урока!',
+    cabHello: 'Личный кабинет', toSite: 'На сайт', myCourse: 'Мой курс', takeFinal: 'Итоговый тест', profile: 'Профиль', myCerts: 'Сертификаты', history: 'История обучения',
+    statProgress: 'прохождение курса', statTasks: 'выполнено заданий', statTests: 'тестов пройдено', statCerts: 'сертификатов', noCerts: 'Сдайте итоговый тест на 80% — сертификат появится здесь.', noHistory: 'История появится после первого урока.',
+    noCourse: 'Курс не выбран — выберите его в профиле.', open: 'Открыть', repeat: 'Повторить', start: 'Начать', joined: 'Регистрация на платформе',
+    certificate: 'Сертификат', certPdf: 'Скачать сертификат в PDF', certHead: 'СЕРТИФИКАТ', certSub: 'об успешном окончании курса', certGiven: 'Настоящим подтверждается, что', certDone: 'успешно завершил(а) обучение по курсу',
+    certDate: 'Дата выдачи', certNo: 'Номер сертификата', certSign: 'Директор IT Academy',
+    admTitle: 'Управление академией', admDenied: 'Нет доступа', admDeniedSub: 'Этот раздел доступен только администраторам. Права выдаются в базе данных, а не в браузере.',
+    admStudents: 'учеников', admAppsN: 'заявок', admActive: 'активных курсов', admCertsN: 'сертификатов', admAvg: 'средний балл тестов', admProgress: 'Статистика прохождения по курсам',
+    admUsers: 'Пользователи', admApps: 'Заявки', admResults: 'Результаты тестов', admCerts: 'Сертификаты', admCourses: 'Курсы',
+    th: { name: 'Имя', email: 'Email', course: 'Курс', role: 'Роль', date: 'Дата', phone: 'Телефон', plan: 'Тариф', type: 'Тип', comment: 'Комментарий', score: 'Баллы', pct: '%', status: 'Статус', number: 'Номер', price: 'Цена, ₸/мес', active: 'Активен', progress: 'Прогресс', test: 'Тест', view: '' },
+    role_student: 'ученик', role_admin: 'админ', kind_enroll: 'запись', kind_question: 'вопрос', studentsN: (n) => n + ' уч.', empty: 'Пока пусто',
+    footText: 'Онлайн-школа программирования. Учитесь в своём темпе.'
+  },
+
+  kk: {
+    loading: 'Жүктелуде…', demoBar: 'Демо-режим: Supabase қосылмаған, деректер тек осы браузерде сақталады.', demoMore: 'Қалай қосуға болады?',
+    demoTitle: 'Демо-режим',
+    demoBody: '<p>Сайт жұмыс істейді, бірақ серверсіз: аккаунттар, өтінімдер және прогресс тек осы браузерде сақталады.</p><p style="margin-top:10px">Деректер бұлтта сақталып, әкімші панелі дерекқормен қорғалуы үшін Supabase қосыңыз: Project URL мен anon key-ді <b>js/config.js</b> файлына қойып, <b>supabase/schema.sql</b> орындаңыз. Толығырақ — README.md.</p><p style="margin-top:10px">Демо-әкімші: <b>admin@itacademy.demo</b> / <b>Admin123!</b></p>',
+    navCourses: 'Курстар', navFree: 'Тегін', navEditor: 'Редактор', navTests: 'Тесттер', navPricing: 'Тарифтер', navFaq: 'FAQ', navContacts: 'Байланыс',
+    notifTitle: 'Хабарламалар', notifEmpty: 'Әзірге хабарлама жоқ', login: 'Кіру', signup: 'Тіркелу', cabinet: 'Жеке кабинет', adminPanel: 'Әкімші панелі', logout: 'Шығу',
+    heroPill: 'Қабылдау ашық · алғашқы ай тегін', heroTitle: 'IT Academy-мен бағдарламашы бол',
+    heroSub: 'Бағдарламалаудың онлайн-мектебі: 6 курс, браузердегі практика, автотексерілетін тесттер және аты-жөні жазылған сертификат.',
+    heroCta: 'Курсқа жазылу', heroFree: 'Тегін сабақ', stCourses: 'курс', stQuestions: 'тест сұрағы', stFreeMonth: 'ай тегін', stCert: 'сертификат үшін',
+    fcCert: 'Сертификат берілді', fcTask: 'Тапсырма орындалды',
+    coursesTitle: 'Курстар', coursesSub: 'Бағытты таңдаңыз — алғашқы веб-беттен full-stack әзірлеуге дейін.', searchPh: 'Курсты іздеу…', noCourses: 'Ештеңе табылмады. Басқа сұрау енгізіп көріңіз.',
+    catAll: 'Барлығы', cat_front: 'Frontend', cat_back: 'Backend', cat_full: 'Full-stack', lvlAll: 'Кез келген деңгей', lvl_beginner: 'Нөлден', lvl_middle: 'Орта',
+    months: (n) => n + ' ай', perMonth: '₸/ай', from: '', details: 'Толығырақ', enroll: 'Жазылу', noRating: 'бағасы жоқ', lessonsN: (n) => n + ' сабақ', program: 'Курс бағдарламасы',
+    fTitle: 'Тегін сабақтар мен тапсырмалар', fSub: 'Оқуды дәл қазір байқап көріңіз: кез келген бағыт бойынша шағын тапсырманы тіркелусіз орындаңыз.',
+    fTag: 'Тегін', fDesc: 'Практикалық тапсырмасы бар шағын сабақ. Шамамен 2 минут.', fStart: 'Тапсырманы бастау', locked: 'Оқушыларға',
+    ok: '✅ Дұрыс! Тамаша бастама.', no: 'Әзірге қате — қайталап көріңіз.', nextLesson: 'Келесі сабақ', toCabinet: 'Жеке кабинетке', loginToSave: 'Прогресті сақтау үшін кіріңіз',
+    edTitle: 'Онлайн код редакторы', edSub: 'HTML, CSS және JavaScript жазып, нәтижені бірден көріңіз. Код оқшауланған терезеде орындалады.',
+    edAuto: 'Автоіске қосу', edRun: 'Кодты іске қосу', edClear: 'Тазалау', edReset: 'Мысалды қалпына келтіру', edPreview: 'Нәтиже', edSandbox: 'оқшауланған iframe', edConsole: 'Консоль',
+    tTitle: 'Білімді тексеру', tSub: '10 сұрақ, 4 жауап нұсқасы. Курстың қорытынды тестінен 80% жинап, сертификат алыңыз.',
+    tFinals: 'Курстардың қорытынды тесттері · сертификат', tTopics: 'Бағыттар бойынша жаттығу тесттері', questions: 'сұрақ', qExit: 'Тесттен шығу', qNext: 'Әрі қарай', qFinish: 'Нәтиже', qOf: (a, b) => `${b} сұрақтың ${a}-сі`,
+    gradeExcellent: 'Өте жақсы', gradeGood: 'Жақсы', gradeSat: 'Қанағаттанарлық', gradeFail: 'Тапсырылмады', passed: 'Тест тапсырылды', failed: '80% керек',
+    msgPass: 'Керемет нәтиже! Сертификат сізді күтіп тұр.', msgPassGuest: 'Тест тапсырылды! Сертификат алу үшін кіріңіз немесе тіркеліңіз.', msgPassTopic: 'Керемет нәтиже! Сертификат курстың қорытынды тесті үшін беріледі.',
+    msgFail: 'Материалды қайталап, тағы көріңіз — сіз міндетті түрде үлгересіз.', getCert: 'Сертификат алу', retry: 'Қайта тапсыру', otherTest: 'Басқа тесттер', finalTest: 'Қорытынды тест',
+    pTitle: 'Тарифтер', pSub: 'Баға курсқа байланысты. Кез келген тарифтің алғашқы айы — тегін.', popular: 'Танымал', choose: 'Таңдау',
+    calcTitle: 'Құн калькуляторы', calcMonths: 'Оқу мерзімі', calcTotal: 'Барлығы төлеуге', firstFree: 'Алғашқы ай тегін — үнемдеу', fCourse: 'Курс', fPlan: 'Тариф',
+    whyTitle: 'Неге IT Academy',
+    why: [['rocket', 'Алғашқы күннен практика', 'Әр сабақ тапсырмамен аяқталады, кодты браузерде жазасыз.'], ['mentor', 'Тәжірибелі менторлар', 'Индустриядағы әзірлеушілерден код-ревью және жауаптар.'], ['award', 'Аты-жөні жазылған сертификат', 'Бірегей нөмірмен — біліміңіздің дәлелі.'], ['chart', 'Кабинеттегі прогресс', 'Сабақтар, тесттер және оқу тарихы әрдайым қол астында.']],
+    rvTitle: 'Оқушылардың пікірлері', rvSub: 'Курс бағаларын оқушылардың өздері қояды — карточкадағы рейтинг осы пікірлерден есептеледі.', rvLeave: 'Пікір қалдыру', rvText: 'Пікіріңіз', send: 'Жіберу',
+    rvLogin: 'Пікірді тек тіркелген оқушылар қалдыра алады.', noReviews: 'Әзірге пікір жоқ — бірінші болыңыз!',
+    faqTitle: 'Жиі қойылатын сұрақтар', ctTitle: 'Байланыс', ctSub: 'Сұрағыңыз бар ма? Жазыңыз — жұмыс күні ішінде жауап береміз.', ctQuestion: 'Сұрағыңыз',
+    ctPhone: 'Телефон', ctEmail: 'Email', ctAddr: 'Мекенжай', ctHours: 'Жұмыс уақыты',
+    fFirst: 'Аты', fLast: 'Тегі', fEmail: 'Email', fPhone: 'Телефон', fPass: 'Құпиясөз (кемінде 6 таңба)', fComment: 'Түсініктеме (міндетті емес)', fAgree: 'Дербес деректерді өңдеуге келісемін',
+    chooseCourse: 'Курсты таңдаңыз', regTitle: 'Курсқа жазылу', regSub: 'Өтінім қалдырыңыз — алғашқы оқу айы тегін.', regSend: 'Өтінім жіберу',
+    regDoneT: 'Өтінім жіберілді!', regDoneS: 'Менеджер жұмыс күні ішінде сізбен байланысады.', regAgain: 'Тағы біреуін жіберу',
+    authIn: 'Аккаунтқа кіру', authUp: 'Аккаунт жасау', close: 'Жабу', save: 'Сақтау',
+    err_required: 'Міндетті өрістерді толтырыңыз.', err_email: 'Дұрыс email енгізіңіз.', err_phone: 'Телефонды +7 7XX XXX XX XX форматында енгізіңіз.', err_pass: 'Құпиясөз — кемінде 6 таңба.',
+    err_agree: 'Деректерді өңдеуге келісім керек.', err_rating: 'Баға қойыңыз.', err_text: 'Пікір — 5 таңбадан бастап.', err_login: 'Email немесе құпиясөз қате.', err_exists: 'Бұл email тіркелген.', err_net: 'Сервер қатесі. Қайталап көріңіз.',
+    confirmEmail: 'Растау хатын жібердік. Email-ді растап, кіріңіз.',
+    toastApp: 'Өтінім жіберілді', toastQ: 'Сұрақ жіберілді — email-ге жауап береміз', toastSaved: 'Профиль сақталды', toastReview: 'Пікіріңізге рақмет!', toastLesson: 'Сабақ өтілді', toastTest: 'Тест нәтижесі сақталды',
+    toastCert: 'Сертификат берілді', toastWelcome: (n) => `Қош келдіңіз, ${n}!`, toastLogout: 'Аккаунттан шықтыңыз',
+    nLesson: (c, l) => `${c} курсының «${l}» сабағы өтілді`, nTest: (c, p) => `«${c}» тесті: ${p}%`, nCert: (c) => `Сертификат алынды: ${c}`, nApp: (c) => `${c} курсына өтінім жіберілді`, nWelcome: 'Аккаунт жасалды. Алғашқы сабақтан бастаңыз!',
+    cabHello: 'Жеке кабинет', toSite: 'Сайтқа', myCourse: 'Менің курсым', takeFinal: 'Қорытынды тест', profile: 'Профиль', myCerts: 'Сертификаттар', history: 'Оқу тарихы',
+    statProgress: 'курс өтілді', statTasks: 'тапсырма орындалды', statTests: 'тест тапсырылды', statCerts: 'сертификат', noCerts: 'Қорытынды тестті 80%-ға тапсырыңыз — сертификат осында пайда болады.', noHistory: 'Тарих алғашқы сабақтан кейін пайда болады.',
+    noCourse: 'Курс таңдалмаған — профильде таңдаңыз.', open: 'Ашу', repeat: 'Қайталау', start: 'Бастау', joined: 'Платформаға тіркелу',
+    certificate: 'Сертификат', certPdf: 'Сертификатты PDF етіп жүктеу', certHead: 'СЕРТИФИКАТ', certSub: 'курсты сәтті аяқтағаны туралы', certGiven: 'Осымен расталады:', certDone: 'келесі курс бойынша оқуды сәтті аяқтады',
+    certDate: 'Берілген күні', certNo: 'Сертификат нөмірі', certSign: 'IT Academy директоры',
+    admTitle: 'Академияны басқару', admDenied: 'Рұқсат жоқ', admDeniedSub: 'Бұл бөлім тек әкімшілерге қолжетімді. Құқықтар браузерде емес, дерекқорда беріледі.',
+    admStudents: 'оқушы', admAppsN: 'өтінім', admActive: 'белсенді курс', admCertsN: 'сертификат', admAvg: 'тесттердің орташа балы', admProgress: 'Курстар бойынша өту статистикасы',
+    admUsers: 'Пайдаланушылар', admApps: 'Өтінімдер', admResults: 'Тест нәтижелері', admCerts: 'Сертификаттар', admCourses: 'Курстар',
+    th: { name: 'Аты', email: 'Email', course: 'Курс', role: 'Рөлі', date: 'Күні', phone: 'Телефон', plan: 'Тариф', type: 'Түрі', comment: 'Түсініктеме', score: 'Балл', pct: '%', status: 'Мәртебе', number: 'Нөмір', price: 'Баға, ₸/ай', active: 'Белсенді', progress: 'Прогресс', test: 'Тест', view: '' },
+    role_student: 'оқушы', role_admin: 'әкімші', kind_enroll: 'жазылу', kind_question: 'сұрақ', studentsN: (n) => n + ' оқ.', empty: 'Әзірге бос',
+    footText: 'Бағдарламалаудың онлайн-мектебі. Өз қарқыныңызбен оқыңыз.'
+  },
+
+  en: {
+    loading: 'Loading…', demoBar: 'Demo mode: Supabase is not connected, data is stored only in this browser.', demoMore: 'How to connect?',
+    demoTitle: 'Demo mode',
+    demoBody: '<p>The site works, but without a server: accounts, requests and progress are kept only in this browser.</p><p style="margin-top:10px">To store data in the cloud and protect the admin panel with the database, connect Supabase: put your Project URL and anon key into <b>js/config.js</b> and run <b>supabase/schema.sql</b>. Details are in README.md.</p><p style="margin-top:10px">Demo admin: <b>admin@itacademy.demo</b> / <b>Admin123!</b></p>',
+    navCourses: 'Courses', navFree: 'Free', navEditor: 'Editor', navTests: 'Tests', navPricing: 'Pricing', navFaq: 'FAQ', navContacts: 'Contacts',
+    notifTitle: 'Notifications', notifEmpty: 'No notifications yet', login: 'Log in', signup: 'Sign up', cabinet: 'Dashboard', adminPanel: 'Admin panel', logout: 'Log out',
+    heroPill: 'Enrollment open · first month free', heroTitle: 'Become a developer with IT Academy',
+    heroSub: 'An online coding school: 6 courses, hands-on practice in the browser, auto-checked tests and a personal certificate.',
+    heroCta: 'Enroll in a course', heroFree: 'Free lesson', stCourses: 'courses', stQuestions: 'test questions', stFreeMonth: 'month free', stCert: 'for a certificate',
+    fcCert: 'Certificate issued', fcTask: 'Task completed',
+    coursesTitle: 'Courses', coursesSub: 'Pick a direction — from your first web page to full-stack development.', searchPh: 'Search courses…', noCourses: 'Nothing found. Try another search.',
+    catAll: 'All', cat_front: 'Frontend', cat_back: 'Backend', cat_full: 'Full-stack', lvlAll: 'Any level', lvl_beginner: 'Beginner', lvl_middle: 'Intermediate',
+    months: (n) => n + ' mo.', perMonth: '₸/mo', from: 'from', details: 'Details', enroll: 'Enroll', noRating: 'no ratings', lessonsN: (n) => n + ' lessons', program: 'Course programme',
+    fTitle: 'Free lessons and tasks', fSub: 'Try learning right now: solve a mini task in any direction — no sign-up needed.',
+    fTag: 'Free', fDesc: 'A mini lesson with a hands-on task. About 2 minutes.', fStart: 'Start the task', locked: 'Students only',
+    ok: '✅ Correct! Great start.', no: 'Not yet — try again.', nextLesson: 'Next lesson', toCabinet: 'Go to dashboard', loginToSave: 'Log in to save your progress',
+    edTitle: 'Online code editor', edSub: 'Write HTML, CSS and JavaScript and see the result instantly. Code runs in an isolated frame.',
+    edAuto: 'Auto-run', edRun: 'Run code', edClear: 'Clear', edReset: 'Restore example', edPreview: 'Result', edSandbox: 'sandboxed iframe', edConsole: 'Console',
+    tTitle: 'Knowledge check', tSub: '10 questions, 4 options each. Score 80% on a course final test to earn a certificate.',
+    tFinals: 'Course final tests · certificate', tTopics: 'Practice tests by topic', questions: 'questions', qExit: 'Leave test', qNext: 'Next', qFinish: 'Result', qOf: (a, b) => `Question ${a} of ${b}`,
+    gradeExcellent: 'Excellent', gradeGood: 'Good', gradeSat: 'Satisfactory', gradeFail: 'Not passed', passed: 'Passed', failed: '80% needed',
+    msgPass: 'Great result! Your certificate is waiting.', msgPassGuest: 'Passed! Log in or sign up to receive your certificate.', msgPassTopic: 'Great result! Certificates are awarded for course final tests.',
+    msgFail: 'Review the material and try again — you can do it.', getCert: 'Get certificate', retry: 'Try again', otherTest: 'Other tests', finalTest: 'Final test',
+    pTitle: 'Pricing', pSub: 'The price depends on the course. The first month of any plan is free.', popular: 'Popular', choose: 'Choose',
+    calcTitle: 'Cost calculator', calcMonths: 'Duration', calcTotal: 'Total to pay', firstFree: 'First month free — you save', fCourse: 'Course', fPlan: 'Plan',
+    whyTitle: 'Why IT Academy',
+    why: [['rocket', 'Practice from day one', 'Every lesson ends with a task, and you code right in the browser.'], ['mentor', 'Working mentors', 'Code review and answers from industry developers.'], ['award', 'Personal certificate', 'With a unique number — proof of your skills.'], ['chart', 'Progress dashboard', 'Lessons, tests and learning history always at hand.']],
+    rvTitle: 'Student reviews', rvSub: 'Course ratings come from students themselves — the stars on each card are calculated from these reviews.', rvLeave: 'Leave a review', rvText: 'Your review', send: 'Send',
+    rvLogin: 'Only registered students can leave a review.', noReviews: 'No reviews yet — be the first!',
+    faqTitle: 'FAQ', ctTitle: 'Contacts', ctSub: 'Questions? Write to us — we reply within one business day.', ctQuestion: 'Your question',
+    ctPhone: 'Phone', ctEmail: 'Email', ctAddr: 'Address', ctHours: 'Opening hours',
+    fFirst: 'First name', fLast: 'Last name', fEmail: 'Email', fPhone: 'Phone', fPass: 'Password (min. 6 characters)', fComment: 'Comment (optional)', fAgree: 'I agree to the processing of personal data',
+    chooseCourse: 'Choose a course', regTitle: 'Course enrollment', regSub: 'Leave a request — your first month of learning is free.', regSend: 'Send request',
+    regDoneT: 'Request sent!', regDoneS: 'A manager will contact you within one business day.', regAgain: 'Send another',
+    authIn: 'Log in to your account', authUp: 'Create an account', close: 'Close', save: 'Save',
+    err_required: 'Please fill in the required fields.', err_email: 'Enter a valid email.', err_phone: 'Enter the phone as +7 7XX XXX XX XX.', err_pass: 'Password must be at least 6 characters.',
+    err_agree: 'Consent to data processing is required.', err_rating: 'Choose a rating.', err_text: 'A review needs at least 5 characters.', err_login: 'Wrong email or password.', err_exists: 'This email is already registered.', err_net: 'Server error. Please try again.',
+    confirmEmail: 'We sent a confirmation email. Confirm it and log in.',
+    toastApp: 'Request sent', toastQ: 'Question sent — we will reply by email', toastSaved: 'Profile saved', toastReview: 'Thanks for your review!', toastLesson: 'Lesson completed', toastTest: 'Test result saved',
+    toastCert: 'Certificate issued', toastWelcome: (n) => `Welcome, ${n}!`, toastLogout: 'You have logged out',
+    nLesson: (c, l) => `Lesson "${l}" of ${c} completed`, nTest: (c, p) => `Test "${c}": ${p}%`, nCert: (c) => `Certificate received: ${c}`, nApp: (c) => `Request for ${c} sent`, nWelcome: 'Account created. Start with the first lesson!',
+    cabHello: 'Dashboard', toSite: 'Back to site', myCourse: 'My course', takeFinal: 'Final test', profile: 'Profile', myCerts: 'Certificates', history: 'Learning history',
+    statProgress: 'course progress', statTasks: 'tasks done', statTests: 'tests taken', statCerts: 'certificates', noCerts: 'Pass the final test with 80% — your certificate will appear here.', noHistory: 'History appears after your first lesson.',
+    noCourse: 'No course selected — choose one in your profile.', open: 'Open', repeat: 'Repeat', start: 'Start', joined: 'Joined the platform',
+    certificate: 'Certificate', certPdf: 'Download certificate as PDF', certHead: 'CERTIFICATE', certSub: 'of successful course completion', certGiven: 'This is to certify that', certDone: 'has successfully completed the course',
+    certDate: 'Date of issue', certNo: 'Certificate number', certSign: 'Director, IT Academy',
+    admTitle: 'Academy management', admDenied: 'Access denied', admDeniedSub: 'This section is for administrators only. Rights are granted in the database, not in the browser.',
+    admStudents: 'students', admAppsN: 'requests', admActive: 'active courses', admCertsN: 'certificates', admAvg: 'average test score', admProgress: 'Completion statistics by course',
+    admUsers: 'Users', admApps: 'Requests', admResults: 'Test results', admCerts: 'Certificates', admCourses: 'Courses',
+    th: { name: 'Name', email: 'Email', course: 'Course', role: 'Role', date: 'Date', phone: 'Phone', plan: 'Plan', type: 'Type', comment: 'Comment', score: 'Score', pct: '%', status: 'Status', number: 'Number', price: 'Price, ₸/mo', active: 'Active', progress: 'Progress', test: 'Test', view: '' },
+    role_student: 'student', role_admin: 'admin', kind_enroll: 'enroll', kind_question: 'question', studentsN: (n) => n + ' st.', empty: 'Nothing yet',
+    footText: 'An online coding school. Learn at your own pace.'
+  }
+};
+
+</script>
+<script>
+/* IT Academy — слой данных.
+   Если в config.js заданы ключи Supabase, все данные идут в Supabase (RLS защищает их на сервере).
+   Если ключей нет — включается демо-режим: те же функции, но данные лежат в localStorage этого браузера. */
+(() => {
+  const cfg = window.ITA_CONFIG || {};
+  const hasSb = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase);
+
+  class StoreError extends Error { constructor(code, msg) { super(msg || code); this.code = code; } }
+
+  /* =================== SUPABASE =================== */
+  function supabaseStore() {
+    const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    let user = null;
+    const ok = ({ data, error }) => {
+      if (error) {
+        const m = (error.message || '').toLowerCase();
+        if (m.includes('invalid login')) throw new StoreError('err_login');
+        if (m.includes('already registered') || m.includes('already been registered')) throw new StoreError('err_exists');
+        throw new StoreError('err_net', error.message);
+      }
+      return data;
+    };
+    async function loadProfile(id) {
+      for (let i = 0; i < 4; i++) {
+        const { data } = await sb.from('profiles').select('*').eq('id', id).maybeSingle();
+        if (data) return data;
+        await new Promise((r) => setTimeout(r, 400));
+      }
+      throw new StoreError('err_net', 'Profile not found');
+    }
+    const uid = () => { if (!user) throw new StoreError('auth'); return user.id; };
+
+    return {
+      mode: 'supabase',
+      async init() {
+        const { data } = await sb.auth.getSession();
+        user = data.session ? await loadProfile(data.session.user.id).catch(() => null) : null;
+        return user;
+      },
+      onAuth(cb) {
+        sb.auth.onAuthStateChange(async (ev, session) => {
+          if (ev === 'SIGNED_OUT') { user = null; cb(null); }
+          else if (ev === 'TOKEN_REFRESHED' || ev === 'INITIAL_SESSION') { /* без изменений */ }
+          else if (session && (!user || user.id !== session.user.id)) { user = await loadProfile(session.user.id).catch(() => null); cb(user); }
+        });
+      },
+      get user() { return user; },
+      async signUp({ email, password, first, last, course }) {
+        const data = ok(await sb.auth.signUp({ email, password, options: { data: { first_name: first, last_name: last, course } } }));
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new StoreError('err_exists');
+        if (!data.session) return { confirm: true };
+        user = await loadProfile(data.user.id);
+        return { user };
+      },
+      async signIn(email, password) {
+        const data = ok(await sb.auth.signInWithPassword({ email, password }));
+        user = await loadProfile(data.user.id);
+        return user;
+      },
+      async signOut() { await sb.auth.signOut(); user = null; },
+      async updateProfile(p) {
+        user = ok(await sb.from('profiles').update({ first_name: p.first_name, last_name: p.last_name, course: p.course || null }).eq('id', uid()).select().single());
+        return user;
+      },
+      async courses() { return ok(await sb.from('courses').select('*').order('sort')); },
+      async updateCourse(id, patch) { return ok(await sb.from('courses').update(patch).eq('id', id).select().single()); },
+      async addApplication(a) { ok(await sb.from('applications').insert({ ...a, user_id: user ? user.id : null })); },
+      async myProgress() { return user ? ok(await sb.from('progress').select('*').eq('user_id', user.id)) : []; },
+      async markLesson(course, lesson) {
+        const { error } = await sb.from('progress').insert({ user_id: uid(), course, lesson });
+        if (error && error.code !== '23505') throw new StoreError('err_net', error.message);   // 23505 — урок уже отмечен
+        return !error;
+      },
+      async addResult(course, score, total) { return ok(await sb.from('test_results').insert({ user_id: uid(), course, score, total }).select().single()); },
+      async myResults() { return user ? ok(await sb.from('test_results').select('*').eq('user_id', user.id).order('created_at', { ascending: false })) : []; },
+      async issueCert(course, full_name) {
+        const have = ok(await sb.from('certificates').select('*').eq('user_id', uid()).eq('course', course).maybeSingle());
+        if (have) return { cert: have, isNew: false };
+        return { cert: ok(await sb.from('certificates').insert({ user_id: uid(), course, full_name }).select().single()), isNew: true };
+      },
+      async myCerts() { return user ? ok(await sb.from('certificates').select('*').eq('user_id', user.id).order('issued_at', { ascending: false })) : []; },
+      async reviews() { return ok(await sb.from('reviews').select('*').order('created_at', { ascending: false }).limit(200)); },
+      async addReview(r) { return ok(await sb.from('reviews').insert({ ...r, user_id: uid() }).select().single()); },
+      async notifications() { return user ? ok(await sb.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(30)) : []; },
+      async notify(text) { if (user) await sb.from('notifications').insert({ user_id: user.id, text }); },
+      async readAll() { if (user) await sb.from('notifications').update({ read: true }).eq('user_id', user.id).eq('read', false); },
+      admin: {
+        profiles: async () => ok(await sb.from('profiles').select('*').order('created_at', { ascending: false })),
+        applications: async () => ok(await sb.from('applications').select('*').order('created_at', { ascending: false })),
+        results: async () => ok(await sb.from('test_results').select('*').order('created_at', { ascending: false })),
+        certs: async () => ok(await sb.from('certificates').select('*').order('issued_at', { ascending: false })),
+        progress: async () => ok(await sb.from('progress').select('*'))
+      }
+    };
+  }
+
+  /* =================== ДЕМО (localStorage) =================== */
+  function demoStore() {
+    const KEY = 'ita_demo_v1';
+    const now = () => new Date().toISOString();
+    const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+    async function hash(s) {
+      try {
+        const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ita:' + s));
+        return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('');
+      } catch (e) { let h = 0; for (const c of 'ita:' + s) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h; }
+    }
+    let db;
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* хранилище недоступно */ } };
+    async function load() {
+      try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
+      if (!db || !db.users) {
+        db = { users: [], session: null, applications: [], progress: [], results: [], certs: [], reviews: [], notifications: [], seq: 1,
+          courses: window.ITA_DATA.COURSES.map((c, i) => ({ id: c.id, title: c.title, price: c.price, active: true, sort: i + 1 })) };
+        db.users.push({ id: rid(), email: 'admin@itacademy.demo', pass: await hash('Admin123!'), first_name: 'Admin', last_name: 'IT Academy', course: null, role: 'admin', created_at: now() });
+        save();
+      }
+    }
+    const pub = (u) => u && (({ pass, ...rest }) => rest)(u);
+    const me = () => db.users.find((u) => u.id === db.session) || null;
+    const uid = () => { const u = me(); if (!u) throw new StoreError('auth'); return u.id; };
+    const needAdmin = () => { const u = me(); if (!u || u.role !== 'admin') throw new StoreError('forbidden'); };
+    const listeners = [];
+    const certNo = () => 'ITA-' + new Date().getFullYear() + '-' + Math.random().toString(16).slice(2, 10).toUpperCase().padEnd(8, '0');
+
+    return {
+      mode: 'demo',
+      async init() { await load(); return pub(me()); },
+      onAuth(cb) { listeners.push(cb); },
+      get user() { return pub(me()); },
+      async signUp({ email, password, first, last, course }) {
+        email = email.toLowerCase();
+        if (db.users.some((u) => u.email === email)) throw new StoreError('err_exists');
+        const u = { id: rid(), email, pass: await hash(password), first_name: first, last_name: last, course: course || null, role: 'student', created_at: now() };
+        db.users.push(u); db.session = u.id; save();
+        return { user: pub(u) };
+      },
+      async signIn(email, password) {
+        const u = db.users.find((x) => x.email === email.toLowerCase());
+        if (!u || u.pass !== await hash(password)) throw new StoreError('err_login');
+        db.session = u.id; save();
+        return pub(u);
+      },
+      async signOut() { db.session = null; save(); listeners.forEach((f) => f(null)); },
+      async updateProfile(p) {
+        const u = me(); if (!u) throw new StoreError('auth');
+        Object.assign(u, { first_name: p.first_name, last_name: p.last_name, course: p.course || null }); save();
+        return pub(u);
+      },
+      async courses() { return db.courses.slice().sort((a, b) => a.sort - b.sort); },
+      async updateCourse(id, patch) { needAdmin(); const c = db.courses.find((x) => x.id === id); Object.assign(c, patch); save(); return c; },
+      async addApplication(a) { const u = me(); db.applications.unshift({ id: db.seq++, ...a, user_id: u ? u.id : null, created_at: now() }); save(); },
+      async myProgress() { const u = me(); return u ? db.progress.filter((p) => p.user_id === u.id) : []; },
+      async markLesson(course, lesson) {
+        const id = uid();
+        if (db.progress.some((p) => p.user_id === id && p.course === course && p.lesson === lesson)) return false;
+        db.progress.push({ user_id: id, course, lesson, created_at: now() }); save(); return true;
+      },
+      async addResult(course, score, total) {
+        const percent = Math.floor(score * 100 / total);
+        const r = { id: db.seq++, user_id: uid(), course, score, total, percent, passed: percent >= 80, created_at: now() };
+        db.results.unshift(r); save(); return r;
+      },
+      async myResults() { const u = me(); return u ? db.results.filter((r) => r.user_id === u.id) : []; },
+      async issueCert(course, full_name) {
+        const id = uid();
+        const have = db.certs.find((c) => c.user_id === id && c.course === course);
+        if (have) return { cert: have, isNew: false };
+        if (!db.results.some((r) => r.user_id === id && r.course === course && r.passed)) throw new StoreError('forbidden');
+        const c = { id: db.seq++, user_id: id, course, full_name, number: certNo(), issued_at: now() };
+        db.certs.unshift(c); save(); return { cert: c, isNew: true };
+      },
+      async myCerts() { const u = me(); return u ? db.certs.filter((c) => c.user_id === u.id) : []; },
+      async reviews() { return db.reviews.slice(); },
+      async addReview(r) { const row = { id: db.seq++, ...r, user_id: uid(), created_at: now() }; db.reviews.unshift(row); save(); return row; },
+      async notifications() { const u = me(); return u ? db.notifications.filter((n) => n.user_id === u.id).slice(0, 30) : []; },
+      async notify(text) { const u = me(); if (u) { db.notifications.unshift({ id: db.seq++, user_id: u.id, text, read: false, created_at: now() }); save(); } },
+      async readAll() { const u = me(); if (u) { db.notifications.forEach((n) => { if (n.user_id === u.id) n.read = true; }); save(); } },
+      admin: {
+        profiles: async () => { needAdmin(); return db.users.map(pub).reverse(); },
+        applications: async () => { needAdmin(); return db.applications.slice(); },
+        results: async () => { needAdmin(); return db.results.slice(); },
+        certs: async () => { needAdmin(); return db.certs.slice(); },
+        progress: async () => { needAdmin(); return db.progress.slice(); }
+      }
+    };
+  }
+
+  window.ITA_STORE = hasSb ? supabaseStore() : demoStore();
+  window.ITA_StoreError = StoreError;
+})();
+
+</script>
+<script>
+/* IT Academy — интерфейс */
+(() => {
+  'use strict';
+  const D = window.ITA_DATA, I18N = window.ITA_I18N, S = window.ITA_STORE, CFG = window.ITA_CONFIG || {};
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const icon = (id) => `<svg class="ic"><use href="#i-${id}"/></svg>`;
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+  /* ---------- Язык ---------- */
+  let lang = 'ru';
+  try { lang = localStorage.getItem('ita_lang') || (navigator.language || 'ru').slice(0, 2); } catch (e) { /* */ }
+  if (!I18N[lang]) lang = lang === 'kz' ? 'kk' : 'ru';
+  const t = (k, ...a) => { const v = (I18N[lang][k] ?? I18N.ru[k]); return typeof v === 'function' ? v(...a) : (v ?? k); };
+  const tl = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? (o[lang] ?? o.ru) : o);
+  const locale = () => ({ ru: 'ru-RU', kk: 'kk-KZ', en: 'en-GB' }[lang]);
+  const money = (n) => Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₸';
+  const fdate = (d, time) => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString(locale(), time ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'long', year: 'numeric' }); };
+
+  /* ---------- Состояние ---------- */
+  const st = { user: null, courses: [], reviews: [], progress: [], results: [], certs: [], notifs: [], cat: 'all', level: 'all', q: '' };
+  const courseInfo = (id) => st.courses.find((c) => c.id === id) || D.COURSES.find((c) => c.id === id);
+  const courseTitle = (id) => { if (!id) return '—'; if (id.startsWith('topic:')) { const tp = D.TOPICS.find((x) => 'topic:' + x.id === id); return (tp ? tp.name : id) + ' · ' + t('tTopics').split(' ')[0]; } const c = courseInfo(id); return c ? c.title : id; };
+  const fullName = (u) => [u.first_name, u.last_name].filter(Boolean).join(' ') || u.email;
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+
+  function progressOf(courseId, prog = st.progress, results = st.results) {
+    const total = (D.LESSONS[courseId] || []).length;
+    const done = new Set(prog.filter((p) => p.course === courseId).map((p) => p.lesson)).size;
+    const passed = results.some((r) => r.course === courseId && r.passed);
+    return { done, total, passed, pct: Math.round((done + (passed ? 1 : 0)) * 100 / (total + 1)) };
+  }
+  const ratingOf = (id) => { const r = st.reviews.filter((x) => x.course === id); return r.length ? { avg: r.reduce((s, x) => s + x.rating, 0) / r.length, n: r.length } : null; };
+  const stars = (v) => `<span class="stars" aria-label="${v.toFixed(1)}/5">${[1, 2, 3, 4, 5].map((i) => `<svg class="ic ${i <= Math.round(v) ? 'on' : ''}"><use href="#i-star"/></svg>`).join('')}</span>`;
+
+  /* ---------- Уведомления (тосты) ---------- */
+  function toast(msg, type = 'ok') {
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.innerHTML = icon(type === 'err' ? 'x' : type === 'info' ? 'bell' : 'check') + '<div></div>';
+    el.lastChild.textContent = msg;
+    $('#toasts').appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 3800);
+  }
+  async function notify(text) { try { await S.notify(text); await loadNotifs(); } catch (e) { /* не критично */ } }
+  const errText = (e) => (e && e.code && I18N.ru[e.code] ? t(e.code) : t('err_net'));
+
+  /* ---------- Модальные окна ---------- */
+  let lastFocus = null;
+  function openModal(id) {
+    const m = $('#' + id); if (!m.hidden) return;
+    lastFocus = document.activeElement; m.hidden = false; document.body.classList.add('modal-open');
+    setTimeout(() => { const f = $('input:not([disabled]),select,button:not(.modal-close)', $('.modal-dialog', m)); if (f) f.focus(); }, 50);
+  }
+  function closeModal(m) {
+    if (typeof m === 'string') m = $('#' + m);
+    m.hidden = true;
+    if (!$$('.modal').some((x) => !x.hidden)) document.body.classList.remove('modal-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('click', (e) => { const c = e.target.closest('[data-close]'); if (c) closeModal(c.closest('.modal')); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = $$('.modal').filter((m) => !m.hidden).pop();
+    if (open) closeModal(open); else closeDrops();
+  });
+
+  /* ---------- Перевод статических текстов ---------- */
+  function applyI18n() {
+    document.documentElement.lang = lang;
+    $$('[data-i]').forEach((el) => { el.textContent = t(el.dataset.i); });
+    $$('[data-ip]').forEach((el) => { el.placeholder = t(el.dataset.ip); });
+    $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+    $('#infoBody').innerHTML = t('demoBody');
+  }
+  function setLang(l) { lang = l; try { localStorage.setItem('ita_lang', l); } catch (e) { /* */ } renderAll(); }
+  $$('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  /* ---------- Курсы ---------- */
+  function courseSelects() {
+    const act = st.courses.filter((c) => c.active);
+    const opts = (sel, ph) => (ph ? `<option value="">${esc(t('chooseCourse'))}</option>` : '') + act.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
+    ['#course', '#aCourse', '#pCourse', '#rvCourse'].forEach((s) => { const el = $(s); const v = el.value; el.innerHTML = opts(el, true); el.value = v; });
+    const cc = $('#calcCourse'), cv = cc.value; cc.innerHTML = opts(cc, false); cc.value = cv || (act[0] && act[0].id) || '';
+    const pl = D.PLANS.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+    ['#plan', '#calcPlan'].forEach((s) => { const el = $(s); const v = el.value; el.innerHTML = pl; el.value = v || 'pro'; });
+    const cm = $('#calcMonths'), mv = cm.value; cm.innerHTML = [1, 2, 3, 4, 6, 9, 12].map((n) => `<option value="${n}">${t('months', n)}</option>`).join(''); cm.value = mv || '3';
+    $('#cLevel').innerHTML = ['all', 'beginner', 'middle'].map((l) => `<option value="${l}">${t(l === 'all' ? 'lvlAll' : 'lvl_' + l)}</option>`).join('');
+    $('#cLevel').value = st.level;
+  }
+  function courseCard(c) {
+    const r = ratingOf(c.id);
+    return `<article class="card course">
+      <div class="c-top"><div class="course-icon" style="background:linear-gradient(135deg,${c.grad[0]},${c.grad[1]})">${icon(c.icon)}</div>
+        <span class="rating">${r ? stars(r.avg) + ' ' + r.avg.toFixed(1) + ` <small class="muted">(${r.n})</small>` : `<small class="muted">${t('noRating')}</small>`}</span></div>
+      <h3>${esc(c.title)}</h3>
+      <div class="meta"><span>${icon('clock')}${t('months', c.months)}</span><span>${icon('book')}${t('lessonsN', D.LESSONS[c.id].length)}</span><span>${t('lvl_' + c.level)}</span></div>
+      <p>${esc(tl(c.desc))}</p>
+      <div class="price">${t('from')} <b>${money(c.price)}</b> ${t('perMonth').replace('₸', '').trim()}</div>
+      <div class="card-actions"><button type="button" class="btn btn-ghost" data-details="${c.id}">${t('details')}</button><button type="button" class="btn btn-primary" data-enroll="${c.id}">${t('enroll')}</button></div>
+    </article>`;
+  }
+  function renderCourses() {
+    $('#cCats').innerHTML = ['all', 'front', 'back', 'full'].map((k) => `<button type="button" data-cat="${k}" aria-pressed="${st.cat === k}">${t(k === 'all' ? 'catAll' : 'cat_' + k)}</button>`).join('');
+    const q = st.q.trim().toLowerCase();
+    const list = st.courses.filter((c) => c.active
+      && (st.cat === 'all' || c.cat === st.cat) && (st.level === 'all' || c.level === st.level)
+      && (!q || (c.title + ' ' + tl(c.desc)).toLowerCase().includes(q)));
+    $('#courseGrid').innerHTML = list.map(courseCard).join('');
+    $('#courseEmpty').hidden = list.length > 0;
+  }
+  $('#cSearch').addEventListener('input', (e) => { st.q = e.target.value; renderCourses(); });
+  $('#cLevel').addEventListener('change', (e) => { st.level = e.target.value; renderCourses(); });
+  $('#cCats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { st.cat = b.dataset.cat; renderCourses(); } });
+
+  let detailsId = null;
+  function openDetails(id) {
+    const c = courseInfo(id); detailsId = id;
+    $('#mIcon').className = 'course-icon'; $('#mIcon').style.background = `linear-gradient(135deg,${c.grad[0]},${c.grad[1]})`; $('#mIcon').innerHTML = icon(c.icon);
+    $('#mTitle').textContent = c.title;
+    $('#mMeta').textContent = `${t('months', c.months)} · ${t('lvl_' + c.level)} · ${t('from')} ${money(c.price)} ${t('perMonth').replace('₸', '').trim()}`;
+    $('#mDesc').textContent = tl(c.desc);
+    $('#mLessons').innerHTML = D.LESSONS[id].map((l, i) => `<li><span>${esc(tl(l.t))}</span>${i === 0 ? `<span class="tag-free">${t('fTag')}</span>` : ''}</li>`).join('') + `<li><span>${t('finalTest')} → ${t('certificate')}</span></li>`;
+    openModal('modal');
+  }
+
+  /* ---------- Запись на курс (заявка) ---------- */
+  function openReg(course) {
+    const f = $('#regForm');
+    f.hidden = false; $('#regDone').hidden = true; $('#regErr').textContent = '';
+    if (st.user) { if (!$('#firstName').value) $('#firstName').value = st.user.first_name; if (!$('#lastName').value) $('#lastName').value = st.user.last_name; if (!$('#email').value) $('#email').value = st.user.email; }
+    if (course) $('#course').value = course;
+    else if (!$('#course').value && st.user && st.user.course) $('#course').value = st.user.course;
+    const plan = $('#calcPlan').value; if (plan) $('#plan').value = plan;
+    closeDrops(); $('#nav').classList.remove('open');
+    if (!$('#modal').hidden) closeModal('modal');
+    openModal('regModal');
+  }
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('a[href="#registration"], [data-enroll], #cEnroll, #mEnroll, [data-details]');
+    if (!el) return;
+    e.preventDefault();
+    if (el.dataset.details) return openDetails(el.dataset.details);
+    let course = el.dataset.enroll || null;
+    if (el.id === 'cEnroll') course = $('#calcCourse').value;
+    if (el.id === 'mEnroll') course = detailsId;
+    openReg(course);
+  });
+
+  const mark = (el, bad) => { el.classList.toggle('invalid', bad); el.setAttribute('aria-invalid', bad); return bad; };
+  const phoneOk = (v) => { const d = v.replace(/\D/g, ''); return d.length >= 10 && d.length <= 15; };
+
+  $('#regForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = (id) => $('#' + id).value.trim();
+    let err = '';
+    ['firstName', 'lastName', 'course', 'plan'].forEach((id) => { if (mark($('#' + id), !v(id))) err = 'err_required'; });
+    if (mark($('#email'), !EMAIL.test(v('email'))) && !err) err = 'err_email';
+    if (mark($('#phone'), !phoneOk(v('phone'))) && !err) err = 'err_phone';
+    if (!$('#agree').checked && !err) err = 'err_agree';
+    $('#regErr').textContent = err ? t(err) : '';
+    if (err) return;
+    const btn = $('button[type=submit]', e.target); btn.disabled = true;
+    try {
+      await S.addApplication({ kind: 'enroll', first_name: v('firstName'), last_name: v('lastName'), email: v('email'), phone: v('phone'), course: v('course'), plan: v('plan'), comment: v('comment') });
+      e.target.hidden = true; $('#regDone').hidden = false;
+      toast(t('toastApp'));
+      notify(t('nApp', courseTitle(v('course'))));
+      $('#comment').value = '';
+    } catch (er) { $('#regErr').textContent = errText(er); }
+    btn.disabled = false;
+  });
+  $('#regReset').addEventListener('click', () => { $('#regForm').hidden = false; $('#regDone').hidden = true; $('#firstName').focus(); });
+  $('#phone').addEventListener('input', (e) => {
+    let d = e.target.value.replace(/\D/g, '');
+    if (d.startsWith('8')) d = '7' + d.slice(1);
+    if (!d) { e.target.value = ''; return; }
+    if (!d.startsWith('7')) { e.target.value = '+' + d.slice(0, 15); return; }
+    const p = [d.slice(1, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)].filter(Boolean);
+    e.target.value = '+7 ' + p.join(' ');
+  });
+
+  /* ---------- Тарифы и калькулятор ---------- */
+  function renderPlans() {
+    const min = Math.min(...st.courses.filter((c) => c.active).map((c) => c.price), 15000);
+    $('#planGrid').innerHTML = D.PLANS.map((p) => `<article class="card plan ${p.hot ? 'hot' : ''}">
+      ${p.hot ? `<span class="plan-tag">${t('popular')}</span>` : ''}
+      <h3>${p.name}</h3>
+      <div class="price">${t('from')} <b>${money(min * p.k)}</b> ${t('perMonth').replace('₸', '').trim()}</div>
+      <ul>${p.feats.map((f) => `<li>${icon('check')}<span>${esc(tl(f))}</span></li>`).join('')}</ul>
+      <button type="button" class="btn ${p.hot ? 'btn-primary' : 'btn-ghost'}" data-plan="${p.id}">${t('choose')}</button>
+    </article>`).join('');
+    calc();
+  }
+  function calc() {
+    const c = courseInfo($('#calcCourse').value), p = D.PLANS.find((x) => x.id === $('#calcPlan').value), m = +$('#calcMonths').value;
+    if (!c || !p) { $('#calcSum').textContent = '—'; return; }
+    const month = c.price * p.k;
+    $('#calcSum').textContent = money(month * (m - 1));
+    $('#calcNote').textContent = `${t('firstFree')} ${money(month)}`;
+  }
+  ['#calcCourse', '#calcPlan', '#calcMonths'].forEach((s) => $(s).addEventListener('change', calc));
+  $('#planGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-plan]'); if (!b) return; $('#calcPlan').value = b.dataset.plan; $('#plan').value = b.dataset.plan; calc(); openReg(null); });
+
+  /* ---------- Бесплатные уроки и уроки курса ---------- */
+  function renderFree() {
+    $('#freeGrid').innerHTML = st.courses.filter((c) => c.active).map((c) => `<article class="card course">
+      <span class="tag-free">${t('fTag')}</span>
+      <div class="course-icon" style="background:linear-gradient(135deg,${c.grad[0]},${c.grad[1]})">${icon(c.icon)}</div>
+      <h3>${esc(c.title)}: ${esc(tl(D.LESSONS[c.id][0].t))}</h3><p>${t('fDesc')}</p>
+      <div class="card-actions" style="grid-template-columns:1fr"><button type="button" class="btn btn-primary" data-lesson="${c.id}:0">${t('fStart')}</button></div>
+    </article>`).join('');
+  }
+  let cur = null;   // { course, i }
+  function fillLesson() {
+    const l = D.LESSONS[cur.course][cur.i], c = courseInfo(cur.course);
+    $('#lTag').textContent = cur.i === 0 ? t('fTag') : `${c.title} · ${cur.i + 1}/${D.LESSONS[cur.course].length}`;
+    $('#lTag').className = 'tag-free' + (cur.i === 0 ? '' : ' tag-lock');
+    $('#lTitle').textContent = `${c.title}: ${tl(l.t)}`;
+    $('#lTheory').textContent = tl(l.th);
+    $('#lCode').textContent = l.c;
+    $('#lQ').textContent = tl(l.q);
+    const order = shuffle(l.o.map((o, i) => i));
+    $('#lOpts').innerHTML = order.map((i, k) => `<button type="button" class="opt" data-i="${i}"><kbd>${'ABC'[k]}</kbd><span></span></button>`).join('');
+    $$('#lOpts .opt span').forEach((s, k) => { s.textContent = l.o[order[k]]; });
+    $('#lRes').textContent = ''; $('#lRes').dataset.state = '';
+    const nb = $('#lNext');
+    nb.dataset.act = st.user ? (cur.i < D.LESSONS[cur.course].length - 1 ? 'next' : 'cab') : 'enroll';
+    nb.textContent = t(nb.dataset.act === 'next' ? 'nextLesson' : nb.dataset.act === 'cab' ? 'toCabinet' : 'enroll');
+    nb.disabled = !!st.user;
+  }
+  function openLesson(course, i) {
+    if (i > 0 && !st.user) { openAuth('up'); return; }
+    cur = { course, i }; fillLesson(); openModal('lessonModal');
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-lesson]'); if (!b) return; const [c, i] = b.dataset.lesson.split(':'); openLesson(c, +i); });
+  $('#lOpts').addEventListener('click', async (e) => {
+    const b = e.target.closest('.opt'), r = $('#lRes');
+    if (!b || r.dataset.state === 'ok') return;
+    const l = D.LESSONS[cur.course][cur.i];
+    if (+b.dataset.i === l.a) {
+      b.classList.add('ok'); r.dataset.state = 'ok'; r.textContent = t('ok') + (st.user ? '' : ' ' + t('loginToSave') + '.');
+      $$('#lOpts .opt').forEach((x) => { x.disabled = true; });
+      $('#lNext').disabled = false;
+      if (st.user) {
+        try {
+          if (await S.markLesson(cur.course, cur.i)) {
+            st.progress = await S.myProgress();
+            toast(t('toastLesson')); notify(t('nLesson', courseTitle(cur.course), tl(l.t)));
+            renderCabinet();
+          }
+        } catch (er) { toast(errText(er), 'err'); }
+      }
+    } else { b.classList.add('bad'); b.disabled = true; r.textContent = t('no'); }
+  });
+  $('#lNext').addEventListener('click', () => {
+    const a = $('#lNext').dataset.act;
+    if (a === 'next') { cur.i++; fillLesson(); }
+    else if (a === 'cab') { closeModal('lessonModal'); location.hash = '#cabinet'; }
+    else { const c = cur.course; closeModal('lessonModal'); openReg(c); }
+  });
+
+  /* ---------- Редактор кода ---------- */
+  const EX = {
+    html: '<div class="card">\n  <h1>Привет, IT Academy! 👋</h1>\n  <p>Нажми кнопку — счётчик увеличится.</p>\n  <button id="btn">Нажато: 0</button>\n</div>',
+    css: 'body {\n  font-family: system-ui, sans-serif;\n  background: linear-gradient(135deg, #0f172a, #312e81);\n  min-height: 100vh; margin: 0;\n  display: grid; place-items: center;\n}\n.card {\n  background: #fff; padding: 28px 32px;\n  border-radius: 18px; text-align: center;\n  box-shadow: 0 20px 50px rgba(0,0,0,.35);\n}\nbutton {\n  border: 0; padding: 12px 22px; border-radius: 12px;\n  background: linear-gradient(135deg, #22d3ee, #6366f1);\n  color: #fff; font-size: 16px; cursor: pointer;\n}',
+    js: "let count = 0;\nconst btn = document.getElementById('btn');\n\nbtn.addEventListener('click', () => {\n  count++;\n  btn.textContent = 'Нажато: ' + count;\n  console.log('Клик номер', count);\n});\n\nconsole.log('Код запущен!');"
+  };
+  const ED = {}; let edTab = 'html', edTimer = null, edToken = '';
+  const edGet = (k) => (ED[k].cm ? ED[k].cm.getValue() : ED[k].ta.value);
+  const edSet = (k, v) => { if (ED[k].cm) ED[k].cm.setValue(v); else ED[k].ta.value = v; };
+  function edSave() { try { localStorage.setItem('ita_editor', JSON.stringify({ html: edGet('html'), css: edGet('css'), js: edGet('js') })); } catch (e) { /* */ } }
+  function edInit() {
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('ita_editor')); } catch (e) { /* */ }
+    const modes = { html: 'htmlmixed', css: 'css', js: 'javascript' };
+    [['html', '#edHtml'], ['css', '#edCss'], ['js', '#edJs']].forEach(([k, s]) => {
+      const ta = $(s); ta.value = (saved && typeof saved[k] === 'string') ? saved[k] : EX[k];
+      ED[k] = { ta };
+      if (window.CodeMirror) {
+        ta.hidden = false;
+        const cm = window.CodeMirror.fromTextArea(ta, { mode: modes[k], lineNumbers: true, tabSize: 2, indentUnit: 2, lineWrapping: true, autoCloseTags: true });
+        cm.on('change', edChanged);
+        ED[k].cm = cm; ED[k].wrap = cm.getWrapperElement();
+        if (k !== 'html') ED[k].wrap.style.display = 'none';
+      } else { ta.addEventListener('input', edChanged); }
+    });
+    edRun();
+  }
+  function edChanged() { edSave(); clearTimeout(edTimer); if ($('#edAuto').checked) edTimer = setTimeout(edRun, 700); }
+  function edTabSet(k) {
+    edTab = k;
+    $$('.ide-tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === k));
+    Object.entries(ED).forEach(([key, e]) => {
+      if (e.cm) { e.wrap.style.display = key === k ? '' : 'none'; if (key === k) e.cm.refresh(); }
+      else e.ta.hidden = key !== k;
+    });
+  }
+  function edRun() {
+    edToken = Math.random().toString(36).slice(2);
+    const shim = `(function(){var T=${JSON.stringify(edToken)};function s(k,a){try{parent.postMessage({ita:T,k:k,m:Array.prototype.map.call(a,function(x){try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')},'*')}catch(e){}}
+['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){s(k,arguments);o&&o.apply(console,arguments)}});
+window.addEventListener('error',function(e){s('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])});})();`;
+    const js = edGet('js').replace(/<\/script/gi, '<\\/script');
+    $('#edCon').innerHTML = '';
+    $('#edFrame').srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>${shim}<\/script><style>${edGet('css')}</style></head><body>${edGet('html')}<script>${js}<\/script></body></html>`;
+  }
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.ita !== edToken || e.source !== $('#edFrame').contentWindow) return;
+    const line = document.createElement('div');
+    line.className = d.k === 'error' ? 'e' : d.k === 'warn' ? 'w' : '';
+    line.textContent = (d.k === 'error' ? '✖ ' : d.k === 'warn' ? '⚠ ' : '› ') + String(d.m).slice(0, 2000);
+    const con = $('#edCon'); con.appendChild(line); con.scrollTop = con.scrollHeight;
+  });
+  $('.ide-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) edTabSet(b.dataset.tab); });
+  $('#edRun').addEventListener('click', edRun);
+  $('#edClear').addEventListener('click', () => { edSet(edTab, ''); edSave(); if (ED[edTab].cm) ED[edTab].cm.focus(); else ED[edTab].ta.focus(); });
+  $('#edReset').addEventListener('click', () => { ['html', 'css', 'js'].forEach((k) => edSet(k, EX[k])); edSave(); edRun(); });
+  $('#edConClear').addEventListener('click', () => { $('#edCon').innerHTML = ''; });
+
+  /* ---------- Тесты ---------- */
+  const QZ = { kind: null, id: null, qs: [], i: 0, score: 0, answered: false };
+  function renderTestPick() {
+    $('#finalGrid').innerHTML = st.courses.filter((c) => c.active).map((c) => {
+      const best = st.results.filter((r) => r.course === c.id).reduce((m, r) => Math.max(m, r.percent), -1);
+      const cert = st.certs.some((x) => x.course === c.id);
+      return `<article class="card course">
+        <div class="c-top"><div class="course-icon" style="background:linear-gradient(135deg,${c.grad[0]},${c.grad[1]})">${icon(c.icon)}</div>
+        ${cert ? `<span class="pill-s ok">${icon('award')} ${t('certificate')}</span>` : best >= 0 ? `<span class="pill-s ${best >= 80 ? 'ok' : 'no'}">${best}%</span>` : ''}</div>
+        <h3>${t('finalTest')}: ${esc(c.title)}</h3>
+        <p>10 ${t('questions')} · ≥ 80% → ${t('certificate')}</p>
+        <div class="card-actions" style="grid-template-columns:1fr"><button type="button" class="btn btn-primary" data-quiz="final:${c.id}">${t('start')}</button></div>
+      </article>`;
+    }).join('');
+    $('#topicGrid').innerHTML = D.TOPICS.map((tp) => `<button type="button" data-quiz="topic:${tp.id}">${icon('file')}${tp.name} <small>${D.BANK[tp.id].length} ${t('questions')}</small></button>`).join('');
+  }
+  function startQuiz(kind, id) {
+    const pool = kind === 'final' ? D.FINAL[id].flatMap((b) => D.BANK[b]) : D.BANK[id];
+    QZ.kind = kind; QZ.id = id; QZ.i = 0; QZ.score = 0;
+    QZ.qs = shuffle(pool).slice(0, 10).map((q) => { const order = shuffle(q.o.map((o, i) => i)); return { q: q.q, c: q.c, o: order.map((i) => q.o[i]), a: order.indexOf(q.a) }; });
+    QZ.name = kind === 'final' ? `${t('finalTest')}: ${courseTitle(id)}` : D.TOPICS.find((x) => x.id === id).name;
+    $('#testPick').hidden = true; $('#result').hidden = true; $('#quiz').hidden = false;
+    showQ();
+    $('#tests').scrollIntoView({ behavior: 'smooth' });
+  }
+  function showQ() {
+    const q = QZ.qs[QZ.i];
+    QZ.answered = false;
+    $('#qzName').textContent = QZ.name;
+    $('#qzCount').textContent = t('qOf', QZ.i + 1, QZ.qs.length);
+    $('#qzBar').style.width = (QZ.i * 100 / QZ.qs.length) + '%';
+    $('#qzQ').textContent = tl(q.q);
+    $('#qzCode').hidden = !q.c; $('#qzCode').textContent = q.c || '';
+    $('#qzOpts').innerHTML = q.o.map((o, i) => `<button type="button" class="opt" data-i="${i}"><kbd>${'ABCD'[i]}</kbd><span></span></button>`).join('');
+    $$('#qzOpts .opt span').forEach((s, i) => { s.textContent = tl(q.o[i]); });
+    $('#qzFb').textContent = '';
+    $('#qzNext').disabled = true;
+    $('#qzNext').textContent = QZ.i === QZ.qs.length - 1 ? t('qFinish') : t('qNext');
+  }
+  function answer(i) {
+    if (QZ.answered) return;
+    QZ.answered = true;
+    const q = QZ.qs[QZ.i], btns = $$('#qzOpts .opt');
+    btns.forEach((b) => { b.disabled = true; });
+    btns[q.a].classList.add('ok');
+    if (i === q.a) { QZ.score++; $('#qzFb').textContent = '✅ ' + t('ok').replace('✅ ', '').split('.')[0]; }
+    else { btns[i].classList.add('bad'); $('#qzFb').textContent = '❌ ' + tl(q.o[q.a]); }
+    $('#qzNext').disabled = false; $('#qzNext').focus();
+  }
+  $('#qzOpts').addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b) answer(+b.dataset.i); });
+  document.addEventListener('keydown', (e) => {
+    if ($('#quiz').hidden || $$('.modal').some((m) => !m.hidden) || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.closest('.CodeMirror')) return;
+    const k = 'abcd1234'.indexOf(e.key.toLowerCase());
+    if (k >= 0 && !QZ.answered) answer(k % 4);
+  });
+  $('#qzNext').addEventListener('click', () => { if (QZ.i < QZ.qs.length - 1) { QZ.i++; showQ(); } else finishQuiz(); });
+  $('#qzExit').addEventListener('click', backToTests);
+  function backToTests() { $('#quiz').hidden = true; $('#result').hidden = true; $('#testPick').hidden = false; renderTestPick(); }
+  $('#rBack').addEventListener('click', backToTests);
+  $('#rRetry').addEventListener('click', () => startQuiz(QZ.kind, QZ.id));
+
+  async function finishQuiz() {
+    const total = QZ.qs.length, pct = Math.floor(QZ.score * 100 / total), pass = pct >= 80;
+    $('#qzBar').style.width = '100%';
+    $('#quiz').hidden = true; $('#result').hidden = false;
+    $('#rPct').textContent = '0%'; $('#rScore').textContent = `${QZ.score} / ${total}`;
+    const arc = $('#rArc'); arc.style.transition = 'none'; arc.style.strokeDashoffset = 326.7;
+    requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.transition = ''; arc.style.strokeDashoffset = 326.7 * (1 - pct / 100); }));
+    let n = 0; const tick = setInterval(() => { n = Math.min(pct, n + Math.max(1, Math.ceil(pct / 40))); $('#rPct').textContent = n + '%'; if (n >= pct) clearInterval(tick); }, 28);
+    $('#rBadge').textContent = pass ? t('passed') : t('failed'); $('#rBadge').className = 'badge ' + (pass ? 'ok' : 'no');
+    $('#rGrade').textContent = t(pct >= 90 ? 'gradeExcellent' : pct >= 80 ? 'gradeGood' : pct >= 60 ? 'gradeSat' : 'gradeFail');
+    const isFinal = QZ.kind === 'final';
+    $('#rMsg').textContent = !pass ? t('msgFail') : !isFinal ? t('msgPassTopic') : st.user ? t('msgPass') : t('msgPassGuest');
+    $('#rCert').hidden = !(pass && isFinal);
+    $('#rCert').dataset.course = QZ.id;
+    if (pass) confetti();
+    if (st.user) {
+      try {
+        await S.addResult(isFinal ? QZ.id : 'topic:' + QZ.id, QZ.score, total);
+        st.results = await S.myResults();
+        toast(t('toastTest')); notify(t('nTest', QZ.name, pct));
+        renderCabinet();
+      } catch (er) { toast(errText(er), 'err'); }
+    }
+  }
+  $('#rCert').addEventListener('click', () => getCert($('#rCert').dataset.course));
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-quiz]'); if (!b) return; const [k, id] = b.dataset.quiz.split(':'); if (location.hash === '#cabinet') location.hash = '#tests'; startQuiz(k, id); });
+
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cols = ['#22d3ee', '#6366f1', '#a855f7', '#34d399', '#fbbf24'];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('i'); c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+      c.style.animationDuration = 1.8 + Math.random() * 1.6 + 's'; c.style.animationDelay = Math.random() * .4 + 's';
+      document.body.appendChild(c); setTimeout(() => c.remove(), 4200);
+    }
+  }
+
+  /* ---------- Сертификат ---------- */
+  async function getCert(course) {
+    if (!st.user) { openAuth('in'); return; }
+    try {
+      const { cert, isNew } = await S.issueCert(course, fullName(st.user));
+      st.certs = await S.myCerts();
+      if (isNew) { toast(t('toastCert')); notify(t('nCert', courseTitle(course))); }
+      renderCabinet(); renderTestPick();
+      showCert(cert);
+    } catch (er) { toast(errText(er), 'err'); }
+  }
+  let curCert = null;
+  async function showCert(cert) {
+    curCert = cert;
+    openModal('certModal');
+    await drawCert(cert);
+  }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  async function drawCert(cert) {
+    try { await Promise.all(['800 90px Inter', '500 30px Inter', '600 70px Caveat', '400 24px "JetBrains Mono"'].map((f) => document.fonts.load(f))); } catch (e) { /* шрифты по умолчанию */ }
+    const cv = $('#certCanvas'), x = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0a1124'); bg.addColorStop(1, '#0d0a24');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    [[W * .85, H * .1, 520, 'rgba(99,102,241,.28)'], [W * .1, H * .95, 480, 'rgba(34,211,238,.18)']].forEach(([cx, cy, r, c]) => {
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, c); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    });
+    x.strokeStyle = 'rgba(99,102,241,.07)'; x.lineWidth = 1;
+    for (let i = 0; i < W; i += 40) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); }
+    for (let i = 0; i < H; i += 40) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
+    const neon = x.createLinearGradient(0, 0, W, H); neon.addColorStop(0, '#22d3ee'); neon.addColorStop(.55, '#6366f1'); neon.addColorStop(1, '#a855f7');
+    x.lineWidth = 6; x.strokeStyle = neon; x.shadowColor = 'rgba(34,211,238,.6)'; x.shadowBlur = 24; rr(x, 40, 40, W - 80, H - 80, 28); x.stroke();
+    x.shadowBlur = 0; x.lineWidth = 1.5; x.strokeStyle = 'rgba(148,163,233,.35)'; rr(x, 64, 64, W - 128, H - 128, 20); x.stroke();
+    // логотип
+    x.fillStyle = neon; rr(x, W / 2 - 205, 120, 74, 74, 18); x.fill();
+    x.fillStyle = '#fff'; x.font = '700 28px "JetBrains Mono"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('</>', W / 2 - 168, 158);
+    x.textAlign = 'left'; x.font = '800 46px Inter'; x.fillStyle = '#fff'; x.fillText('IT Academy', W / 2 - 112, 160);
+    x.textAlign = 'center';
+    x.font = '800 92px Inter'; x.fillStyle = neon; x.fillText(t('certHead'), W / 2, 300);
+    x.font = '500 30px Inter'; x.fillStyle = '#9fb0d9'; x.fillText(t('certSub'), W / 2, 372);
+    x.font = '500 28px Inter'; x.fillStyle = '#c3cff0'; x.fillText(t('certGiven'), W / 2, 460);
+    let fs = 84; x.font = `800 ${fs}px Inter`; while (x.measureText(cert.full_name).width > W - 300 && fs > 40) { fs -= 4; x.font = `800 ${fs}px Inter`; }
+    x.fillStyle = '#ffffff'; x.shadowColor = 'rgba(99,102,241,.6)'; x.shadowBlur = 30; x.fillText(cert.full_name, W / 2, 560); x.shadowBlur = 0;
+    x.strokeStyle = neon; x.lineWidth = 3; x.beginPath(); x.moveTo(W / 2 - 330, 620); x.lineTo(W / 2 + 330, 620); x.stroke();
+    x.font = '500 28px Inter'; x.fillStyle = '#c3cff0'; x.fillText(t('certDone'), W / 2, 690);
+    x.font = '800 60px Inter'; x.fillStyle = '#22d3ee'; x.fillText('«' + courseTitle(cert.course) + '»', W / 2, 775);
+    // низ: дата · печать · подпись
+    const by = 930;
+    x.textAlign = 'left'; x.font = '500 22px Inter'; x.fillStyle = '#8d9bbd'; x.fillText(t('certDate'), 170, by - 40);
+    x.font = '700 32px Inter'; x.fillStyle = '#fff'; x.fillText(fdate(cert.issued_at), 170, by + 4);
+    x.font = '500 22px Inter'; x.fillStyle = '#8d9bbd'; x.fillText(t('certNo'), 170, by + 64);
+    x.font = '600 26px "JetBrains Mono"'; x.fillStyle = '#a5b4fc'; x.fillText(cert.number, 170, by + 102);
+    x.save(); x.translate(W / 2, by + 20);
+    x.strokeStyle = neon; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 92, 0, Math.PI * 2); x.stroke();
+    x.lineWidth = 1.5; x.setLineDash([4, 6]); x.beginPath(); x.arc(0, 0, 76, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
+    x.fillStyle = 'rgba(99,102,241,.18)'; x.beginPath(); x.arc(0, 0, 70, 0, Math.PI * 2); x.fill();
+    x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '800 22px Inter'; x.fillText('IT ACADEMY', 0, -14);
+    x.font = '700 30px "JetBrains Mono"'; x.fillStyle = '#22d3ee'; x.fillText('</>', 0, 22);
+    x.font = '600 15px Inter'; x.fillStyle = '#9fb0d9'; x.fillText(String(new Date(cert.issued_at).getFullYear()), 0, 52);
+    x.restore();
+    x.textAlign = 'right'; x.font = '600 76px Caveat'; x.fillStyle = '#e6ecff'; x.fillText('IT Academy', W - 170, by - 6);
+    x.strokeStyle = 'rgba(148,163,233,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(W - 520, by + 30); x.lineTo(W - 170, by + 30); x.stroke();
+    x.font = '500 22px Inter'; x.fillStyle = '#8d9bbd'; x.fillText(t('certSign'), W - 170, by + 66);
+  }
+  $('#certPdf').addEventListener('click', () => {
+    const cv = $('#certCanvas');
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'px', format: [cv.width, cv.height], hotfixes: ['px_scaling'] });
+      doc.addImage(cv.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, cv.width, cv.height);
+      doc.save(`IT-Academy-${curCert ? curCert.number : 'certificate'}.pdf`);
+    } catch (e) {
+      const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'IT-Academy-certificate.png'; a.click();
+    }
+  });
+
+  /* ---------- Почему мы, отзывы, FAQ, контакты ---------- */
+  function renderStatic() {
+    $('#whyGrid').innerHTML = t('why').map(([ic, h, p]) => `<article class="card why"><div class="course-icon">${icon(ic)}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('');
+    $('#faqList').innerHTML = D.FAQ.map((f) => { const [q, a] = tl(f); return `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`; }).join('');
+    const C = CFG.CONTACTS || {};
+    $('#ctInfo').innerHTML = [['phone', 'ctPhone', C.phone, 'tel:' + String(C.phone || '').replace(/[^+\d]/g, '')], ['mail', 'ctEmail', C.email, 'mailto:' + C.email], ['pin', 'ctAddr', tl(C.address)], ['clock', 'ctHours', tl(C.hours)]]
+      .filter((r) => r[2]).map(([ic, k, v, href]) => `<div class="ct-item">${icon(ic)}<div><small>${t(k)}</small><b>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : esc(v)}</b></div></div>`).join('');
+  }
+  let rvRating = 0;
+  function renderReviews() {
+    const list = st.reviews.slice(0, 30);
+    $('#rvList').innerHTML = list.length ? list.map((r) => `<article class="card rv">
+      <div class="rv-h"><span class="avatar">${esc(initials(r.author))}</span><div><b>${esc(r.author)}</b><small>${esc(courseTitle(r.course))} · ${fdate(r.created_at)}</small></div>${stars(r.rating)}</div>
+      <p>${esc(r.text)}</p></article>`).join('') : `<div class="card empty">${t('noReviews')}</div>`;
+    $('#rvStars').innerHTML = [1, 2, 3, 4, 5].map((i) => `<button type="button" role="radio" aria-checked="${i === rvRating}" aria-label="${i}" data-r="${i}" class="${i <= rvRating ? 'on' : ''}">${icon('star')}</button>`).join('');
+    const on = !!st.user;
+    $$('#rvForm select, #rvForm textarea, #rvForm button').forEach((el) => { el.disabled = !on; });
+    $('#rvHint').hidden = on;
+  }
+  $('#rvStars').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) { rvRating = +b.dataset.r; renderReviews(); $(`#rvStars [data-r="${rvRating}"]`).focus(); } });
+  $('#rvForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!st.user) { openAuth('in'); return; }
+    const course = $('#rvCourse').value, text = $('#rvText').value.trim();
+    let err = '';
+    if (mark($('#rvCourse'), !course)) err = 'err_required';
+    else if (!rvRating) err = 'err_rating';
+    else if (mark($('#rvText'), text.length < 5)) err = 'err_text';
+    $('#rvErr').textContent = err ? t(err) : '';
+    if (err) return;
+    try {
+      const author = `${st.user.first_name} ${(st.user.last_name || '').slice(0, 1)}${st.user.last_name ? '.' : ''}`.trim() || st.user.email.split('@')[0];
+      await S.addReview({ course, rating: rvRating, text, author });
+      st.reviews = await S.reviews();
+      rvRating = 0; $('#rvText').value = '';
+      toast(t('toastReview'));
+      renderReviews(); renderCourses();
+    } catch (er) { $('#rvErr').textContent = errText(er); }
+  });
+  $('#qForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('#qName').value.trim(), email = $('#qEmail').value.trim(), text = $('#qText').value.trim();
+    let err = '';
+    if (mark($('#qName'), !name) | mark($('#qText'), !text)) err = 'err_required';
+    if (mark($('#qEmail'), !EMAIL.test(email)) && !err) err = 'err_email';
+    $('#qErr').textContent = err ? t(err) : '';
+    if (err) return;
+    try { await S.addApplication({ kind: 'question', first_name: name, email, comment: text }); e.target.reset(); toast(t('toastQ')); }
+    catch (er) { $('#qErr').textContent = errText(er); }
+  });
+
+  /* ---------- Авторизация ---------- */
+  let authMode = 'in';
+  function openAuth(mode) {
+    authMode = mode; $('#aErr').textContent = '';
+    $$('[data-auth]').forEach((b) => b.setAttribute('aria-selected', b.dataset.auth === mode));
+    $$('#authForm .up-only').forEach((el) => { el.hidden = mode !== 'up'; });
+    $('#authTitle').textContent = t(mode === 'up' ? 'authUp' : 'authIn');
+    $('#aSubmit').textContent = t(mode === 'up' ? 'signup' : 'login');
+    $('#aPass').autocomplete = mode === 'up' ? 'new-password' : 'current-password';
+    $('#aDemo').hidden = S.mode !== 'demo' || mode !== 'in';
+    $('#aDemo').textContent = 'Demo admin: admin@itacademy.demo / Admin123!';
+    closeDrops(); $('#nav').classList.remove('open');
+    openModal('authModal');
+  }
+  $('#loginBtn').addEventListener('click', () => openAuth('in'));
+  $$('[data-auth]').forEach((b) => b.addEventListener('click', () => openAuth(b.dataset.auth)));
+  $('#authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('#aEmail').value.trim(), pass = $('#aPass').value, first = $('#aFirst').value.trim(), last = $('#aLast').value.trim(), course = $('#aCourse').value;
+    let err = '';
+    if (authMode === 'up' && (mark($('#aFirst'), !first) | mark($('#aLast'), !last))) err = 'err_required';
+    if (mark($('#aEmail'), !EMAIL.test(email)) && !err) err = 'err_email';
+    if (mark($('#aPass'), pass.length < 6) && !err) err = 'err_pass';
+    $('#aErr').textContent = err ? t(err) : '';
+    if (err) return;
+    const btn = $('#aSubmit'); btn.disabled = true;
+    try {
+      if (authMode === 'up') {
+        const r = await S.signUp({ email, password: pass, first, last, course });
+        if (r.confirm) { $('#aErr').textContent = t('confirmEmail'); btn.disabled = false; return; }
+        await onLogin(r.user, true);
+      } else { await onLogin(await S.signIn(email, pass), false); }
+      closeModal('authModal'); $('#authForm').reset();
+    } catch (er) { $('#aErr').textContent = errText(er); }
+    btn.disabled = false;
+  });
+  async function loadUserData() {
+    if (!st.user) { st.progress = []; st.results = []; st.certs = []; st.notifs = []; return; }
+    [st.progress, st.results, st.certs, st.notifs] = await Promise.all([S.myProgress(), S.myResults(), S.myCerts(), S.notifications()]);
+  }
+  async function onLogin(user, isNew) {
+    st.user = user; await loadUserData();
+    if (isNew) await notify(t('nWelcome'));
+    toast(t('toastWelcome', user.first_name || user.email));
+    renderAll();
+    if (location.hash === '#admin' || location.hash === '#cabinet') route();
+  }
+  $('#logoutBtn').addEventListener('click', async () => {
+    await S.signOut(); st.user = null; await loadUserData(); closeDrops();
+    toast(t('toastLogout'), 'info');
+    if (location.hash === '#cabinet' || location.hash === '#admin') location.hash = '#home';
+    renderAll();
+  });
+  S.onAuth(async (u) => {
+    if ((u && st.user && u.id === st.user.id) || (!u && !st.user)) return;
+    st.user = u; await loadUserData(); renderAll(); route();
+  });
+
+  /* ---------- Шапка: пользователь, уведомления ---------- */
+  function closeDrops() { ['#bellDrop', '#userDrop'].forEach((s) => { $(s).hidden = true; }); $('#bellBtn').setAttribute('aria-expanded', false); $('#userBtn').setAttribute('aria-expanded', false); }
+  function renderHeader() {
+    const u = st.user;
+    $('#loginBtn').hidden = !!u; $('#userWrap').hidden = !u; $('#bellWrap').hidden = !u;
+    if (u) {
+      $('#userAva').textContent = initials(fullName(u));
+      $('#userName').textContent = fullName(u); $('#userMail').textContent = u.email;
+      $('#adminLink').hidden = u.role !== 'admin';
+    }
+    renderNotifs();
+  }
+  async function loadNotifs() { st.notifs = await S.notifications(); renderNotifs(); }
+  function renderNotifs() {
+    $('#bellDot').hidden = !st.notifs.some((n) => !n.read);
+    $('#notifList').innerHTML = st.notifs.length ? st.notifs.map((n) => `<li class="${n.read ? '' : 'unread'}">${esc(n.text)}<small>${fdate(n.created_at, true)}</small></li>`).join('') : `<li class="muted">${t('notifEmpty')}</li>`;
+  }
+  $('#bellBtn').addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const open = $('#bellDrop').hidden; closeDrops();
+    $('#bellDrop').hidden = !open; $('#bellBtn').setAttribute('aria-expanded', open);
+    if (open && st.notifs.some((n) => !n.read)) { await S.readAll(); setTimeout(loadNotifs, 1500); }
+  });
+  $('#userBtn').addEventListener('click', (e) => { e.stopPropagation(); const open = $('#userDrop').hidden; closeDrops(); $('#userDrop').hidden = !open; $('#userBtn').setAttribute('aria-expanded', open); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.drop')) closeDrops(); if (e.target.closest('.drop a')) closeDrops(); });
+  $('#burger').addEventListener('click', () => { const o = $('#nav').classList.toggle('open'); $('#burger').setAttribute('aria-expanded', o); });
+  $('#nav').addEventListener('click', (e) => { if (e.target.tagName === 'A') { $('#nav').classList.remove('open'); $('#burger').setAttribute('aria-expanded', false); } });
+  $('#demoInfo').addEventListener('click', () => openModal('infoModal'));
+
+  /* ---------- Личный кабинет ---------- */
+  function renderCabinet() {
+    const u = st.user; if (!u) return;
+    const cid = u.course, c = cid && courseInfo(cid);
+    $('#cabAva').textContent = initials(fullName(u)); $('#cabName').textContent = fullName(u); $('#cabMail').textContent = u.email;
+    const p = c ? progressOf(cid) : { pct: 0 };
+    const tasks = new Set(st.progress.map((x) => x.course + x.lesson)).size;
+    $('#cabStats').innerHTML = [['chart', p.pct + '%', 'statProgress'], ['check', tasks, 'statTasks'], ['file', st.results.length, 'statTests'], ['award', st.certs.length, 'statCerts']]
+      .map(([ic, v, k]) => `<div class="stat">${icon(ic)}<div><b>${v}</b><span>${t(k)}</span></div></div>`).join('');
+    $('#cabCourseName').textContent = c ? c.title : '';
+    $('#cabBar').style.width = p.pct + '%'; $('#cabPct').textContent = p.pct + '%';
+    if (c) {
+      const done = new Set(st.progress.filter((x) => x.course === cid).map((x) => x.lesson));
+      $('#cabLessons').innerHTML = D.LESSONS[cid].map((l, i) => `<li class="${done.has(i) ? 'done' : ''}"><span>${esc(tl(l.t))}</span><button type="button" class="btn btn-ghost btn-sm" data-lesson="${cid}:${i}">${t(done.has(i) ? 'repeat' : 'start')}</button></li>`).join('')
+        + `<li class="${p.passed ? 'done' : ''}"><span>${t('finalTest')}</span></li>`;
+      $('#cabFinal').hidden = false; $('#cabFinal').dataset.quiz = 'final:' + cid;
+    } else { $('#cabLessons').innerHTML = `<li><span>${t('noCourse')}</span></li>`; $('#cabFinal').hidden = true; }
+    $('#pFirst').value = u.first_name; $('#pLast').value = u.last_name; $('#pEmail').value = u.email; $('#pCourse').value = u.course || '';
+    $('#cabCerts').innerHTML = st.certs.length ? st.certs.map((x) => `<div class="cert-item">${icon('award')}<div><b>${esc(courseTitle(x.course))}</b><small>${esc(x.number)} · ${fdate(x.issued_at)}</small></div><button type="button" class="btn btn-ghost btn-sm" data-cert="${esc(x.number)}">${t('open')}</button></div>`).join('') : `<p class="muted">${t('noCerts')}</p>`;
+    const hist = [
+      ...st.progress.map((x) => ({ d: x.created_at, txt: `${courseTitle(x.course)} — ${tl((D.LESSONS[x.course] || [])[x.lesson]?.t) || '#' + (x.lesson + 1)}` })),
+      ...st.results.map((x) => ({ d: x.created_at, txt: `📝 ${courseTitle(x.course)} — ${x.percent}%` })),
+      ...st.certs.map((x) => ({ d: x.issued_at, txt: `🏅 ${t('certificate')}: ${courseTitle(x.course)}` })),
+      { d: u.created_at, txt: t('joined') }
+    ].filter((h) => h.d).sort((a, b) => new Date(b.d) - new Date(a.d));
+    $('#cabHist').innerHTML = hist.length > 1 ? hist.map((h) => `<li><div>${esc(h.txt)}<small>${fdate(h.d, true)}</small></div></li>`).join('') : `<li><div>${t('noHistory')}</div></li>`;
+  }
+  $('#cabCerts').addEventListener('click', (e) => { const b = e.target.closest('[data-cert]'); if (b) showCert(st.certs.find((x) => x.number === b.dataset.cert)); });
+  $('#profForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const first_name = $('#pFirst').value.trim(), last_name = $('#pLast').value.trim(), course = $('#pCourse').value;
+    const bad = mark($('#pFirst'), !first_name) | mark($('#pLast'), !last_name);
+    $('#pErr').textContent = bad ? t('err_required') : '';
+    if (bad) return;
+    try { st.user = await S.updateProfile({ first_name, last_name, course }); toast(t('toastSaved')); renderHeader(); renderCabinet(); }
+    catch (er) { $('#pErr').textContent = errText(er); }
+  });
+
+  /* ---------- Админ-панель ---------- */
+  const ADM = { tab: 'users', data: null };
+  async function loadAdmin() {
+    try {
+      const [profiles, applications, results, certs, progress] = await Promise.all([S.admin.profiles(), S.admin.applications(), S.admin.results(), S.admin.certs(), S.admin.progress()]);
+      ADM.data = { profiles, applications, results, certs, progress };
+      return true;
+    } catch (e) { return false; }
+  }
+  async function renderAdmin() {
+    const isAdm = st.user && st.user.role === 'admin';
+    const ok = isAdm && await loadAdmin();
+    $('#admDenied').hidden = ok; $('#admBody').hidden = !ok;
+    if (!ok) return;
+    const { profiles, applications, results, certs } = ADM.data;
+    const students = profiles.filter((p) => p.role === 'student');
+    const avg = results.length ? Math.round(results.reduce((s, r) => s + r.percent, 0) / results.length) : 0;
+    $('#admStats').innerHTML = [['users', students.length, 'admStudents'], ['mail', applications.length, 'admAppsN'], ['book', st.courses.filter((c) => c.active).length, 'admActive'], ['award', certs.length, 'admCertsN'], ['chart', avg + '%', 'admAvg']]
+      .map(([ic, v, k]) => `<div class="stat">${icon(ic)}<div><b>${v}</b><span>${t(k)}</span></div></div>`).join('');
+    $('#admBars').innerHTML = st.courses.map((c) => {
+      const enrolled = students.filter((s) => s.course === c.id);
+      const pct = enrolled.length ? Math.round(enrolled.reduce((s, u) => s + progressOf(c.id, ADM.data.progress.filter((p) => p.user_id === u.id), results.filter((r) => r.user_id === u.id)).pct, 0) / enrolled.length) : 0;
+      return `<div class="hb"><span>${esc(c.title)}</span><div class="bar"><div style="width:${pct}%"></div></div><small>${t('studentsN', enrolled.length)} · ${pct}%</small></div>`;
+    }).join('');
+    renderAdmTable();
+  }
+  function renderAdmTable() {
+    const { profiles, applications, results, certs, progress } = ADM.data, th = t('th');
+    const nameOf = (id) => { const p = profiles.find((x) => x.id === id); return p ? fullName(p) : '—'; };
+    const table = (cols, rows) => rows.length ? `<table><thead><tr>${cols.map((c) => `<th>${esc(th[c] ?? c)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>` : `<p class="empty">${t('empty')}</p>`;
+    let html = '';
+    if (ADM.tab === 'users') html = table(['name', 'email', 'course', 'progress', 'role', 'date'], profiles.map((p) => `<tr><td>${esc(fullName(p))}</td><td>${esc(p.email)}</td><td>${esc(courseTitle(p.course))}</td><td>${p.course ? progressOf(p.course, progress.filter((x) => x.user_id === p.id), results.filter((r) => r.user_id === p.id)).pct + '%' : '—'}</td><td><span class="pill-s ${p.role === 'admin' ? 'adm' : ''}">${t('role_' + p.role)}</span></td><td>${fdate(p.created_at)}</td></tr>`));
+    if (ADM.tab === 'apps') html = table(['date', 'type', 'name', 'email', 'phone', 'course', 'plan', 'comment'], applications.map((a) => `<tr><td>${fdate(a.created_at, true)}</td><td><span class="pill-s">${t('kind_' + a.kind)}</span></td><td>${esc((a.first_name + ' ' + (a.last_name || '')).trim())}</td><td>${esc(a.email)}</td><td>${esc(a.phone || '—')}</td><td>${esc(a.course ? courseTitle(a.course) : '—')}</td><td>${esc((a.plan || '—').toUpperCase())}</td><td class="wrap">${esc(a.comment || '')}</td></tr>`));
+    if (ADM.tab === 'results') html = table(['date', 'name', 'test', 'score', 'pct', 'status'], results.map((r) => `<tr><td>${fdate(r.created_at, true)}</td><td>${esc(nameOf(r.user_id))}</td><td>${esc(courseTitle(r.course))}</td><td>${r.score} / ${r.total}</td><td>${r.percent}%</td><td><span class="pill-s ${r.passed ? 'ok' : 'no'}">${t(r.passed ? 'passed' : 'gradeFail')}</span></td></tr>`));
+    if (ADM.tab === 'certs') html = table(['number', 'name', 'course', 'date', 'view'], certs.map((c) => `<tr><td><code>${esc(c.number)}</code></td><td>${esc(c.full_name)}</td><td>${esc(courseTitle(c.course))}</td><td>${fdate(c.issued_at)}</td><td><button type="button" class="btn btn-ghost btn-sm" data-acert="${esc(c.number)}">${t('open')}</button></td></tr>`));
+    if (ADM.tab === 'courses') html = table(['course', 'price', 'active', 'name'], st.courses.map((c) => `<tr><td><b>${esc(c.title)}</b></td><td><input type="number" min="0" step="500" value="${c.price}" data-price="${c.id}" aria-label="${esc(c.title)}"></td><td><button type="button" class="switch" role="switch" aria-checked="${c.active}" data-active="${c.id}" aria-label="${esc(c.title)}"></button></td><td>${t('studentsN', profiles.filter((p) => p.course === c.id).length)}</td></tr>`));
+    $('#admTable').innerHTML = html;
+  }
+  $('#admTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-at]'); if (!b) return; ADM.tab = b.dataset.at; $$('#admTabs [data-at]').forEach((x) => x.setAttribute('aria-selected', x === b)); renderAdmTable(); });
+  $('#admTable').addEventListener('click', async (e) => {
+    const c = e.target.closest('[data-acert]'); if (c) { showCert(ADM.data.certs.find((x) => x.number === c.dataset.acert)); return; }
+    const sw = e.target.closest('[data-active]'); if (!sw) return;
+    const on = sw.getAttribute('aria-checked') !== 'true';
+    try { await S.updateCourse(sw.dataset.active, { active: on }); st.courses = mergeCourses(await S.courses()); sw.setAttribute('aria-checked', on); toast(t('toastSaved')); renderPublic(); renderAdmin(); }
+    catch (er) { toast(errText(er), 'err'); }
+  });
+  $('#admTable').addEventListener('change', async (e) => {
+    const inp = e.target.closest('[data-price]'); if (!inp) return;
+    const v = Math.max(0, Math.round(+inp.value || 0));
+    try { await S.updateCourse(inp.dataset.price, { price: v }); st.courses = mergeCourses(await S.courses()); toast(t('toastSaved')); renderPublic(); }
+    catch (er) { toast(errText(er), 'err'); }
+  });
+
+  /* ---------- Навигация между видами ---------- */
+  function showView(v) { $('#viewHome').hidden = v !== 'home'; $('#viewCabinet').hidden = v !== 'cabinet'; $('#viewAdmin').hidden = v !== 'admin'; }
+  function route() {
+    const h = location.hash;
+    if (h === '#cabinet') {
+      if (!st.user) { showView('home'); openAuth('in'); return; }
+      showView('cabinet'); renderCabinet(); scrollTo(0, 0); return;
+    }
+    if (h === '#admin') { showView('admin'); renderAdmin(); scrollTo(0, 0); return; }
+    const wasHidden = $('#viewHome').hidden;
+    showView('home');
+    if (h === '#registration') { openReg(null); return; }
+    if (wasHidden && h && h.length > 1) { const el = document.getElementById(h.slice(1)); if (el) setTimeout(() => el.scrollIntoView(), 30); }
+  }
+  window.addEventListener('hashchange', route);
+  const secObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) $$('#nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  $$('#viewHome > section[id]').forEach((s) => secObs.observe(s));
+
+  /* ---------- Отрисовка ---------- */
+  function mergeCourses(rows) {
+    return D.COURSES.map((c) => { const r = rows.find((x) => x.id === c.id); return r ? { ...c, title: r.title || c.title, price: r.price, active: r.active, sort: r.sort } : { ...c, active: true, sort: 99 }; })
+      .sort((a, b) => a.sort - b.sort);
+  }
+  function renderPublic() { courseSelects(); renderCourses(); renderFree(); renderTestPick(); renderPlans(); renderReviews(); }
+  function renderAll() {
+    applyI18n(); renderStatic(); renderPublic(); renderHeader(); renderCabinet();
+    if (!$('#viewAdmin').hidden) renderAdmin();
+    if (!$('#quiz').hidden) showQ();
+    if (cur && !$('#lessonModal').hidden) fillLesson();
+    if (curCert && !$('#certModal').hidden) drawCert(curCert);
+    if (!$('#authModal').hidden) openAuth(authMode);
+  }
+
+  async function boot() {
+    $('#year').textContent = new Date().getFullYear();
+    $('#demoBar').hidden = S.mode !== 'demo';
+    applyI18n();
+    try {
+      st.user = await S.init();
+      const [courses, reviews] = await Promise.all([S.courses(), S.reviews()]);
+      st.courses = mergeCourses(courses); st.reviews = reviews;
+      await loadUserData();
+    } catch (e) {
+      console.error(e);
+      st.courses = mergeCourses([]);
+      toast(t('err_net'), 'err');
+    }
+    renderAll(); edInit(); route();
+    let n = 0; const hp = setInterval(() => { n += 3; $('#heroPct').textContent = Math.min(n, 87); if (n >= 87) clearInterval(hp); }, 30);
+    $('#loader').classList.add('out'); setTimeout(() => $('#loader').remove(), 500);
+  }
+  boot();
+})();
+
+</script>
+</body>
+</html>
